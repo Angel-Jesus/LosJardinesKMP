@@ -47,8 +47,8 @@ kotlin {
         val androidUnitTest by getting {
             dependencies {
                 implementation(libs.junit)
-                // Apache POI: para validar el .xlsx generado en la prueba
-                implementation(libs.apache.poi.ooxml)
+                // Dobles de prueba compartidos
+                implementation(project(":core:core-testing"))
             }
         }
     }

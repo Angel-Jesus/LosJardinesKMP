@@ -1,8 +1,11 @@
-package com.pe.losjardines.usecases.content
+package com.pe.losjardines.repository.report
 
+import com.pe.losjardines.testing.FakeDatabaseRepository
+import com.pe.losjardines.testing.FakeFirestoreRepository
+import com.pe.losjardines.usecases.content.GenerateExcelReportUseCase
+import com.pe.losjardines.usecases.content.GetClientsRegisterUseCase
 import com.pe.losjardines.usecases.model.FilterValues
 import com.pe.losjardines.utils.constance.MonthFilter
-import com.pe.losjardines.utils.files.ExcelEditor
 import com.pe.losjardines.utils.files.PlatformFile
 import com.pe.losjardines.utils.files.PlatformInputStream
 import com.pe.losjardines.utils.files.model.AccommodationColumn

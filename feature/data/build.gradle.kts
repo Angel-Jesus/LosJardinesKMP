@@ -25,6 +25,8 @@ kotlin {
         androidMain.dependencies {
             // Koin
             implementation(libs.koin.android)
+            // Apache
+            implementation(libs.apache.poi.ooxml)
         }
         commonMain.dependencies {
             // Coroutines
@@ -46,6 +48,18 @@ kotlin {
         desktopMain.dependencies {
             // Coroutines
             implementation(libs.kotlinx.coroutines.swing)
+            // Apache
+            implementation(libs.apache.poi.ooxml)
+        }
+
+        val androidUnitTest by getting {
+            dependencies {
+                implementation(libs.junit)
+                // Apache POI: para releer y validar el .xlsx generado
+                implementation(libs.apache.poi.ooxml)
+                // Dobles de prueba compartidos
+                implementation(project(":core:core-testing"))
+            }
         }
     }
 }
@@ -61,5 +75,14 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    testOptions {
+        unitTests.all {
+            it.testLogging {
+                events("passed", "failed", "skipped")
+                showStandardStreams = true
+            }
+        }
     }
 }

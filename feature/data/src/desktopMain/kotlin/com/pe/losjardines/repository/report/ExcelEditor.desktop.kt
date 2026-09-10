@@ -1,8 +1,12 @@
-package com.pe.losjardines.utils.files
+package com.pe.losjardines.repository.report
 
 import com.pe.losjardines.base.either.Either
 import com.pe.losjardines.base.error.Failure
 import com.pe.losjardines.base.error.toFailure
+import com.pe.losjardines.report.ExcelCellUpdate
+import com.pe.losjardines.report.ExcelGenerator
+import com.pe.losjardines.utils.files.PlatformFile
+import com.pe.losjardines.utils.files.PlatformInputStream
 import org.apache.poi.ss.usermodel.WorkbookFactory
 import org.apache.poi.xssf.usermodel.XSSFWorkbook
 import java.io.FileOutputStream

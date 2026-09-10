@@ -2,12 +2,12 @@ package com.pe.losjardines.usecases.content
 
 import com.pe.losjardines.base.either.Either
 import com.pe.losjardines.base.error.toException
+import com.pe.losjardines.report.ExcelCellUpdate
+import com.pe.losjardines.report.ExcelGenerator
 import com.pe.losjardines.usecases.model.FilterValues
 import com.pe.losjardines.usecases.model.RegistrationDto
 import com.pe.losjardines.utils.calculateNights
 import com.pe.losjardines.utils.constance.MonthFilter
-import com.pe.losjardines.utils.files.ExcelCellUpdate
-import com.pe.losjardines.utils.files.ExcelGenerator
 import com.pe.losjardines.utils.files.PlatformFile
 import com.pe.losjardines.utils.files.PlatformInputStream
 import com.pe.losjardines.utils.files.model.AccommodationColumn

@@ -1,7 +1,9 @@
-package com.pe.losjardines.usecases.content
+package com.pe.losjardines.testing
 
 import com.pe.losjardines.base.either.Either
 import com.pe.losjardines.base.error.Failure
+import com.pe.losjardines.report.ExcelCellUpdate
+import com.pe.losjardines.report.ExcelGenerator
 import com.pe.losjardines.repository.DatabaseRepository
 import com.pe.losjardines.repository.FirestoreRepository
 import com.pe.losjardines.usecases.model.CountryDto
@@ -12,8 +14,6 @@ import com.pe.losjardines.usecases.model.ReservationDto
 import com.pe.losjardines.usecases.model.RoomDto
 import com.pe.losjardines.usecases.model.TravelReasonDto
 import com.pe.losjardines.usecases.model.TypeRoomDto
-import com.pe.losjardines.utils.files.ExcelCellUpdate
-import com.pe.losjardines.utils.files.ExcelGenerator
 import com.pe.losjardines.utils.files.PlatformFile
 import com.pe.losjardines.utils.files.PlatformInputStream
 

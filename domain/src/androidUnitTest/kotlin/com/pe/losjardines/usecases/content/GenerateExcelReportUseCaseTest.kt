@@ -1,5 +1,8 @@
 package com.pe.losjardines.usecases.content
 
+import com.pe.losjardines.testing.FakeDatabaseRepository
+import com.pe.losjardines.testing.FakeExcelGenerator
+import com.pe.losjardines.testing.FakeFirestoreRepository
 import com.pe.losjardines.usecases.model.FilterValues
 import com.pe.losjardines.usecases.model.RegistrationDto
 import com.pe.losjardines.utils.constance.MonthFilter

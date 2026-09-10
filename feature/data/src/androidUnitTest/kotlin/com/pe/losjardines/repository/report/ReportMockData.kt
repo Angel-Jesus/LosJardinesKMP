@@ -1,4 +1,4 @@
-package com.pe.losjardines.usecases.content
+package com.pe.losjardines.repository.report
 
 import com.pe.losjardines.usecases.model.RegistrationDto
 import com.pe.losjardines.utils.files.model.ForeignCountry

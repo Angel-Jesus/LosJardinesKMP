@@ -26,6 +26,7 @@ include(":core:core-common")
 include(":core:core-database")
 include(":core:core-network")
 include(":core:core-ui")
+include(":core:core-testing")
 // domain
 include(":domain")
 // feature

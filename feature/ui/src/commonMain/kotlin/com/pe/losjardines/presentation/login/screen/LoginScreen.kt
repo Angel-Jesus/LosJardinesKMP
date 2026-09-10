@@ -126,7 +126,7 @@ internal fun LoginContent(
         Spacer(modifier = Modifier.height(24.dp))
 
         TextInputAJ(
-            modifier = Modifier.fillMaxWidth(1f.takeIf { isMobile } ?: 0.5f),
+            modifier = Modifier.fillMaxWidth(1f.takeIf { isMobile } ?: 0.7f).align(Alignment.CenterHorizontally),
             value = uiState.email,
             label = "Nombre de usuario",
             inputType = InputType.EMAIL,
@@ -136,7 +136,7 @@ internal fun LoginContent(
         Spacer(modifier = Modifier.height(8.dp))
 
         TextInputAJ(
-            modifier = Modifier.fillMaxWidth(1f.takeIf { isMobile } ?: 0.4f),
+            modifier = Modifier.fillMaxWidth(1f.takeIf { isMobile } ?: 0.7f).align(Alignment.CenterHorizontally),
             value = uiState.password,
             label = "Contraseña",
             onValueChange = { dispatcherEvent(LoginEvent.UpdateValue(it, FieldType.PASSWORD)) },
@@ -146,7 +146,7 @@ internal fun LoginContent(
         Spacer(modifier = Modifier.height(32.dp))
 
         ButtonAJ(
-            modifier = Modifier.fillMaxWidth(1f.takeIf { isMobile } ?: 0.4f),
+            modifier = Modifier.fillMaxWidth(1f.takeIf { isMobile } ?: 0.5f).align(Alignment.CenterHorizontally),
             text = "Iniciar sesión",
             onClick = {
                 dispatcherEvent(LoginEvent.EnterLogin)

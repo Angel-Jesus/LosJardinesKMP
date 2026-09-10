@@ -9,6 +9,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.pe.losjardines.navigation.items.ItemsNavScreen
 import com.pe.losjardines.navigation.ui.SplashScreen
+import com.pe.losjardines.navigation_content.navContentDesktopManager
 import com.pe.losjardines.navigation_content.navContentMobileManager
 import com.pe.losjardines.presentation.login.screen.LoginScreen
 import org.koin.compose.viewmodel.koinViewModel
@@ -87,9 +88,21 @@ fun NavManager(
                     )
                 }
             )
+        } else {
+            navContentDesktopManager(
+                onLogout = {
+                    navigationViewModel.logout()
+                    navController.navigate(
+                        route = ItemsNavScreen.LoginNavScreen.route,
+                        builder = {
+                            popUpTo(ItemsNavScreen.ContentNavScreen.route){
+                                inclusive = true
+                            }
+                        }
+                    )
+                }
+            )
         }
-
-
     }
 }
 

@@ -25,8 +25,6 @@ import com.pe.losjardines.navigation_content.items.ItemsContentNavScreen
 import com.pe.losjardines.values.AppTypography
 import com.pe.losjardines.values.BackgroundBrandColor
 import com.pe.losjardines.values.LocalAppTypographyCore
-import losjardineskmp.composeapp.generated.resources.Res
-import losjardineskmp.composeapp.generated.resources.logoaj
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
@@ -106,9 +104,9 @@ private fun BottomNavBar(
                         Icon(
                             modifier = Modifier.size(24.dp),
                             painter = painterResource(resource = if (isSelected) {
-                                item.selectedIcon ?: Res.drawable.logoaj
+                                item.selectedIcon
                             } else {
-                                item.defaultIcon ?: Res.drawable.logoaj
+                                item.defaultIcon
                             }),
                             contentDescription = item.title
                         )

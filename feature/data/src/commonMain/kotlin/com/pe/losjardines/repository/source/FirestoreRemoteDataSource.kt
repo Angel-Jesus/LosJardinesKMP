@@ -4,7 +4,7 @@ import com.pe.losjardines.base.either.Either
 import com.pe.losjardines.base.error.Failure
 import com.pe.losjardines.firebase.base.BaseClient
 import com.pe.losjardines.firebase.firestore.FirestoreConstance
-import com.pe.losjardines.firebase.firestore.FirestoreManager
+import com.pe.losjardines.firebase.firestore.FirestoreService
 
 import com.pe.losjardines.repository.firestore.mapper.toData
 import com.pe.losjardines.repository.firestore.mapper.toDomain
@@ -17,24 +17,24 @@ import com.pe.losjardines.domain.model.Room
 import com.pe.losjardines.utils.NetworkChecker
 
 internal class FirestoreRemoteDataSource(
-    private val firebaseManager: FirestoreManager,
+    private val firestoreService: FirestoreService,
     networkChecker: NetworkChecker
 ): BaseClient(networkChecker), RemoteDataSource {
     override suspend fun sendClient(registration: Registration): Either<Failure, Unit> {
         return callFirestore {
-            firebaseManager.send(registration.collection, registration.toData())
+            firestoreService.send(registration.collection, registration.toData())
         }
     }
 
     override suspend fun sendToTrash(registration: Registration, dateDeleted: Long): Either<Failure, Unit> {
         return callFirestore {
-            firebaseManager.sendTrash(registration.toTrashData(dateDeleted))
+            firestoreService.sendTrash(registration.toTrashData(dateDeleted))
         }
     }
 
     override suspend fun deleteClient(registration: Registration): Either<Failure, Unit> {
         return callFirestore {
-            firebaseManager.delete(registration.collection, registration.remoteId)
+            firestoreService.delete(registration.collection, registration.remoteId)
         }
     }
 
@@ -44,7 +44,7 @@ internal class FirestoreRemoteDataSource(
         value: Any
     ): Either<Failure, Unit> {
         return callFirestore {
-            firebaseManager.update(
+            firestoreService.update(
                 registration.collection,
                 registration.remoteId,
                 mapOf(field.toFirestoreField() to value)
@@ -54,7 +54,7 @@ internal class FirestoreRemoteDataSource(
 
     override suspend fun updateRoomState(room: Room): Either<Failure, Unit> {
         return callFirestore {
-            firebaseManager.update(
+            firestoreService.update(
                 FirestoreConstance.ROOMS_COLLECTION,
                 room.room,
                 mapOf(FirestoreConstance.STATE_FIELD to room.state)
@@ -64,25 +64,44 @@ internal class FirestoreRemoteDataSource(
 
     override suspend fun getRoomState(): Either<Failure, List<Room>> {
         return callFirestore {
-            firebaseManager.getRoomState().map { it.toData() }
+            firestoreService.getRoomState().map { it.toData() }
         }
     }
 
-    override suspend fun getRegistrationsByCollection(collection: String): Either<Failure, List<Registration>> {
+    override suspend fun getRegistrationsByCollection(
+        collection: String,
+        dateInit: Long?,
+        dateLast: Long?
+    ): Either<Failure, List<Registration>> {
         return callFirestore {
-            firebaseManager.getRegistrations(collection).map { it.toDomain(collection) }
+            firestoreService.getRegistrations(collection, dateInit, dateLast).map { it.toDomain(collection) }
         }
     }
 
-    override suspend fun getReservationsByCollection(): Either<Failure, List<Reservation>> {
+    override suspend fun getReservations(): Either<Failure, List<Reservation>> {
         return callFirestore {
-            firebaseManager.getReservations().map { it.toDomain() }
+            firestoreService.getReservations().map { it.toDomain() }
+        }
+    }
+
+    override suspend fun getReservationsByStatus(
+        status: String,
+        limit: Long
+    ): Either<Failure, List<Reservation>> {
+        return callFirestore {
+            firestoreService.getReservationsByStatus(status, limit).map { it.toDomain() }
+        }
+    }
+
+    override suspend fun getReservationById(remoteId: String): Either<Failure, Reservation> {
+        return callFirestore {
+            firestoreService.getReservation(remoteId).toDomain()
         }
     }
 
     override suspend fun sendReservation(reservation: Reservation): Either<Failure, Unit> {
         return callFirestore {
-            firebaseManager.sendReservation(reservation.toData())
+            firestoreService.sendReservation(reservation.toData())
         }
     }
 
@@ -91,7 +110,7 @@ internal class FirestoreRemoteDataSource(
         attentionState: String
     ): Either<Failure, Unit> {
         return callFirestore {
-            firebaseManager.update(
+            firestoreService.update(
                 FirestoreConstance.RESERVATION_COLLECTION,
                 reservation.remoteId,
                 mapOf(FirestoreConstance.ATTENTION_STATE_FIELD to attentionState)
@@ -101,13 +120,13 @@ internal class FirestoreRemoteDataSource(
 
     override suspend fun sendReservationToTrash(reservation: Reservation, dateDeleted: Long): Either<Failure, Unit> {
         return callFirestore {
-            firebaseManager.sendTrash(reservation.toTrashData(dateDeleted))
+            firestoreService.sendTrash(reservation.toTrashData(dateDeleted))
         }
     }
 
     override suspend fun deleteReservation(reservation: Reservation): Either<Failure, Unit> {
         return callFirestore {
-            firebaseManager.delete(FirestoreConstance.RESERVATION_COLLECTION, reservation.remoteId)
+            firestoreService.delete(FirestoreConstance.RESERVATION_COLLECTION, reservation.remoteId)
         }
     }
 }

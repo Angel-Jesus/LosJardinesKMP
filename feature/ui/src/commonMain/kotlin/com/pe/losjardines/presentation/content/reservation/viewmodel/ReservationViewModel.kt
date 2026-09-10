@@ -14,6 +14,7 @@ import com.pe.losjardines.usecases.content.DeleteReservationUseCase
 import com.pe.losjardines.usecases.content.GetReservationsUseCase
 import com.pe.losjardines.domain.model.Country
 import com.pe.losjardines.domain.model.Region
+import com.pe.losjardines.domain.model.Reservation
 import com.pe.losjardines.domain.model.ReservationStatus
 import com.pe.losjardines.domain.model.TypeRoom
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,7 +33,7 @@ class ReservationViewModel(
         when(event){
             is ReservationEvent.GetReservations -> getReservations()
             is ReservationEvent.UpdateReservationInformation -> updateReservationInformation(event.newValue, event.fieldParams)
-            is ReservationEvent.DeleteReservationInformation -> deleteReservationInformation(event.id, event.remoteId)
+            is ReservationEvent.DeleteReservationInformation -> deleteReservationInformation(event.reservation)
             is ReservationEvent.FilterReservations -> filterReservations(event.reservationStatus)
         }
     }
@@ -56,7 +57,7 @@ class ReservationViewModel(
     ) {
         getCatalogInformation()
 
-        updateState { copy(loading = true) }
+        updateState { copy(loading = true, reservationStatus = status) }
         executeTask(
             task = { getReservationsUseCase.run(status, page) },
             onSuccess = {
@@ -72,10 +73,10 @@ class ReservationViewModel(
         updateState { copy(loading = false) }
     }
 
-    private fun deleteReservationInformation(id: Long, remoteId: String) {
+    private fun deleteReservationInformation(reservation: Reservation) {
         updateState { copy(loading = true) }
         executeTask(
-            task = { deleteReservationUseCase.run(id, remoteId) },
+            task = { deleteReservationUseCase.run(reservation) },
             onSuccess = {
                 getReservations()
                 updateState { copy(loading = false) }

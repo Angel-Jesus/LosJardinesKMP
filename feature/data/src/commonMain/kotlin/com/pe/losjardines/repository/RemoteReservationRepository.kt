@@ -22,24 +22,13 @@ internal class RemoteReservationRepository(
     override suspend fun register(reservation: Reservation): Either<Failure, Unit> =
         remote.sendReservation(reservation.copy(remoteId = generateRemoteDocumentId()))
 
-    override suspend fun getById(remoteId: String): Either<Failure, Reservation> =
-        remote.getReservationsByCollection().flatMap { reservations ->
-            reservations.firstOrNull { it.remoteId == remoteId }
-                ?.let { Either.Success(it) }
-                ?: Either.Error(Failure.UnknownFailure("Reserva no encontrada en la nube: $remoteId"))
-        }
+    override suspend fun getById(remoteId: String): Either<Failure, Reservation> = remote.getReservationById(remoteId)
 
     override suspend fun getByStatus(
         status: ReservationStatus,
         limit: Long,
         offset: Long
-    ): Either<Failure, List<Reservation>> =
-        remote.getReservationsByCollection().map { reservations ->
-            reservations
-                .filter { it.attentionState == status.value }
-                .drop(offset.toInt())
-                .take(limit.toInt())
-        }
+    ): Either<Failure, List<Reservation>> = remote.getReservationsByStatus(status.value, limit)
 
     override suspend fun updateAttentionState(
         reservation: Reservation,
@@ -51,6 +40,5 @@ internal class RemoteReservationRepository(
         remote.sendReservationToTrash(reservation, deletedAt)
             .flatMap { remote.deleteReservation(reservation) }
 
-    /** En movil los datos ya se leen en vivo, asi que no hay nada que repoblar. */
     override suspend fun replaceWithRemote(): Either<Failure, Unit> = Either.Success(Unit)
 }

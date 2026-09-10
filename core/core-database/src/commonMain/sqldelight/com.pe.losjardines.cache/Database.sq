@@ -197,6 +197,10 @@ SELECT * FROM reservation WHERE attentionState = :attentionState ORDER BY dateEn
 getReservationById:
 SELECT * FROM reservation WHERE id = ?;
 
+-- Get reservation by its remote document id
+getReservationByRemoteId:
+SELECT * FROM reservation WHERE idFirebase = ?;
+
 -- Insert value on reservation table
 insertReservation:
 INSERT INTO reservation(

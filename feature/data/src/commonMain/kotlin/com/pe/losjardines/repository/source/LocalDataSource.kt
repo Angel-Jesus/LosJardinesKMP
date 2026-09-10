@@ -36,6 +36,7 @@ internal interface LocalDataSource {
 
     suspend fun saveReservation(reservation: Reservation, state: String): Either<Failure, Unit>
     suspend fun getReservationById(id: Long): Either<Failure, Reservation>
+    suspend fun getReservationByRemoteId(remoteId: String): Either<Failure, Reservation>
     suspend fun moveReservationToTrash(reservation: Reservation, dateDeleted: Long, state: String): Either<Failure, Unit>
     suspend fun getReservations(
         state: String,

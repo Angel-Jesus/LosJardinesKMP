@@ -78,9 +78,6 @@ abstract class BaseViewModel<S : BaseUiState, E: BaseEvent, F: BaseEffect>(
         executeParallelJob?.cancel()
         executeParallelJob = viewModelScope.launch {
             try {
-                // coroutineScope contiene el fallo de cualquiera de los async: sin el, un async
-                // que lanza cancela el job padre y la excepcion escapa a este catch, tumbando
-                // la app en vez de llegar a onError.
                 coroutineScope {
                     val r1 = async { first() }
                     val r2 = async { second() }

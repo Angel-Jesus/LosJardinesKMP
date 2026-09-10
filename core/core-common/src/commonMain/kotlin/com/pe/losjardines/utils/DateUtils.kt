@@ -170,3 +170,5 @@ fun getLastMonth(): DateParams{
 }
 
 fun String.toDayOfMonth(): Int = split("/").firstOrNull()?.toIntOrNull() ?: 0
+fun Long.toYear(): String =
+    Instant.fromEpochMilliseconds(this).toLocalDateTime(TimeZone.UTC).year.toString()

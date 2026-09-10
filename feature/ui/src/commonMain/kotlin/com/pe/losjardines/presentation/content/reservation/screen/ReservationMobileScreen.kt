@@ -136,10 +136,10 @@ private fun ReservationContent(
 ) {
     val sharedScrollState = rememberScrollState()
     var updateFieldParams by remember { mutableStateOf(UpdateFieldParams()) }
-    var deleteParams by remember { mutableStateOf(Triple(false, 0L, String.EMPTY)) }
+    var reservationToDelete by remember { mutableStateOf<Reservation?>(null) }
 
 
-    if(deleteParams.first){
+    reservationToDelete?.let { target ->
         ResultActionDialog(
             modifier = Modifier,
             title = "Eliminar reserva",
@@ -147,14 +147,14 @@ private fun ReservationContent(
             primaryButtonText = "Eliminar",
             secondaryButtonText = "Cancelar",
             onPrimaryClick = {
-                dispatcherEvent(ReservationEvent.DeleteReservationInformation(deleteParams.second, deleteParams.third))
-                deleteParams = Triple(false, 0L, String.EMPTY)
+                dispatcherEvent(ReservationEvent.DeleteReservationInformation(target))
+                reservationToDelete = null
             },
             onSecondaryClick = {
-                deleteParams = Triple(false, 0L, String.EMPTY)
+                reservationToDelete = null
             },
             onDismiss = {
-                deleteParams = Triple(false, 0L, String.EMPTY)
+                reservationToDelete = null
             }
         )
     }
@@ -220,7 +220,7 @@ private fun ReservationContent(
         tableSection(
             columns = columns,
             rows = uiState.reservations,
-            rowKey = { it.id ?: 0L },
+            rowKey = { it.remoteId },
             scrollState = sharedScrollState,
             actionWidth = ACTION_COLUMN_WIDTH,
             onUpdateClick = { if(uiState.reservationStatus.description == ReservationStatus.CHECK_IN.description) updateFieldParams = it },
@@ -246,7 +246,7 @@ private fun ReservationContent(
                         .size(24.dp)
                         .clip(CircleShape)
                         .clickable(
-                            onClick = { deleteParams = Triple(true, reservation.id ?: 0L, reservation.remoteId) }
+                            onClick = { reservationToDelete = reservation }
                         ),
                     imageVector = Icons.Default.DeleteOutline,
                     contentDescription = null,

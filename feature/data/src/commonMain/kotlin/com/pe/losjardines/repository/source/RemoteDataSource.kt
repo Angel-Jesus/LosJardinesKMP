@@ -19,6 +19,18 @@ internal interface RemoteDataSource {
     suspend fun updateClientField(registration: Registration, field: FielTypeRegister, value: Any): Either<Failure, Unit>
     suspend fun updateRoomState(room: Room): Either<Failure, Unit>
     suspend fun getRoomState(): Either<Failure, List<Room>>
-    suspend fun getRegistrationsByCollection(collection: String): Either<Failure, List<Registration>>
-    suspend fun getReservationsByCollection(): Either<Failure, List<Reservation>>
+    suspend fun getRegistrationsByCollection(
+        collection: String,
+        dateInit: Long? = null,
+        dateLast: Long? = null
+    ): Either<Failure, List<Registration>>
+    suspend fun getReservations(): Either<Failure, List<Reservation>>
+    suspend fun getReservationsByStatus(
+        status: String,
+        limit: Long
+    ): Either<Failure, List<Reservation>>
+
+    suspend fun getReservationById(
+        remoteId: String
+    ): Either<Failure, Reservation>
 }

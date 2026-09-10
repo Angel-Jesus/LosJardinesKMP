@@ -11,7 +11,11 @@ import com.pe.losjardines.repository.source.RemoteDataSource
 import com.pe.losjardines.utils.StateProcess
 import com.pe.losjardines.utils.generateRemoteDocumentId
 
-internal class ReservationRepositoryImpl(
+/**
+ * Estrategia de escritorio para reservas: base local como fuente de verdad y sincronizacion
+ * hacia la nube, degradando a PENDING_* cuando no hay conexion.
+ */
+internal class LocalFirstReservationRepository(
     private val local: LocalDataSource,
     private val remote: RemoteDataSource
 ) : ReservationRepository {
@@ -23,8 +27,8 @@ internal class ReservationRepositoryImpl(
             .flatMap { state -> local.saveReservation(toSave, state.description) }
     }
 
-    override suspend fun getById(id: Long): Either<Failure, Reservation> =
-        local.getReservationById(id)
+    override suspend fun getById(remoteId: String): Either<Failure, Reservation> =
+        local.getReservationByRemoteId(remoteId)
 
     override suspend fun getByStatus(
         status: ReservationStatus,
@@ -55,7 +59,7 @@ internal class ReservationRepositoryImpl(
             .flatMap { state -> local.moveReservationToTrash(reservation, deletedAt, state.description) }
 
     override suspend fun replaceWithRemote(): Either<Failure, Unit> =
-        remote.getReservationsByCollection()
+        remote.getReservations()
             .flatMap { reservations ->
                 local.deleteAllReservations()
                     .flatMap { local.insertReservations(reservations, StateProcess.SYNC.description) }

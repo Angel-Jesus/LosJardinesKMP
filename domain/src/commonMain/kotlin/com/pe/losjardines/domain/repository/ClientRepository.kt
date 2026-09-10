@@ -8,13 +8,15 @@ import com.pe.losjardines.domain.model.Registration
 /**
  * Registros de huespedes.
  *
- * Toda operacion de escritura queda persistida cuando devuelve [Either.Success], haya o no
- * conexion en ese momento. Reconciliar lo que quedo pendiente es responsabilidad de la
- * implementacion, no de quien la llama.
+ * Tiene dos implementaciones que la inyeccion elige segun [com.pe.losjardines.utils.platformDataStrategy]:
+ * local-first en escritorio y remote-only en movil.
+ *
+ * En la estrategia local-first, toda escritura queda persistida cuando devuelve [Either.Success],
+ * haya o no conexion en ese momento. Reconciliar lo pendiente es responsabilidad de la
+ * implementacion, no de quien la llama. En remote-only una escritura sin red falla.
  */
 interface ClientRepository {
     suspend fun register(registration: Registration): Either<Failure, Unit>
-    suspend fun getById(id: Long): Either<Failure, Registration>
     suspend fun getRegistered(
         dateInit: Long,
         dateLast: Long,

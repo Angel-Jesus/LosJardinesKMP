@@ -104,7 +104,6 @@ fun ConsultationMobileScreen(
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME){
         viewModel.onEvent(ConsultationEvent.ClearFilter)
-        viewModel.onEvent(ConsultationEvent.GetClientsRegister())
     }
 
     if(uiState.loading){
@@ -145,7 +144,7 @@ private fun ConsultationContent(
     val sharedScrollState = rememberScrollState()
     var isExpanded by remember { mutableStateOf(false) }
     var updateFieldParams by remember { mutableStateOf(UpdateFieldParams()) }
-    var deleteParams by remember { mutableStateOf(Triple(false, 0L, String.EMPTY)) }
+    var clientToDelete by remember { mutableStateOf<Registration?>(null) }
 
     val rotationState by animateFloatAsState(
         targetValue = if (isExpanded) 180f else 0f,
@@ -153,7 +152,7 @@ private fun ConsultationContent(
         label = "rotation"
     )
 
-    if(deleteParams.first){
+    clientToDelete?.let { client ->
         ResultActionDialog(
             modifier = Modifier,
             title = "Eliminar registro",
@@ -161,14 +160,14 @@ private fun ConsultationContent(
             primaryButtonText = "Eliminar",
             secondaryButtonText = "Cancelar",
             onPrimaryClick = {
-                dispatcherEvent(ConsultationEvent.DeleteClientInformation(deleteParams.second, deleteParams.third))
-                deleteParams = Triple(false, 0L, String.EMPTY)
+                dispatcherEvent(ConsultationEvent.DeleteClientInformation(client))
+                clientToDelete = null
             },
             onSecondaryClick = {
-                deleteParams = Triple(false, 0L, String.EMPTY)
+                clientToDelete = null
             },
             onDismiss = {
-                deleteParams = Triple(false, 0L, String.EMPTY)
+                clientToDelete = null
             }
         )
     }
@@ -234,7 +233,7 @@ private fun ConsultationContent(
         tableSection(
             columns = columns,
             rows = uiState.clientsRegister,
-            rowKey = { it.id ?: 0L },
+            rowKey = { it.remoteId },
             scrollState = sharedScrollState,
             actionWidth = ACTION_COLUMN_WIDTH,
             onUpdateClick = { updateFieldParams = it },
@@ -252,7 +251,7 @@ private fun ConsultationContent(
                         .size(24.dp)
                         .clip(CircleShape)
                         .clickable(
-                            onClick = { deleteParams = Triple(true, client.id ?: 0L, client.remoteId) }
+                            onClick = { clientToDelete = client }
                         ),
                     imageVector = Icons.Default.DeleteOutline,
                     contentDescription = null,

@@ -41,7 +41,6 @@ class FakeClientRepository(
 
     // --- metodos no usados por este flujo ---
     override suspend fun register(registration: Registration): Either<Failure, Unit> = Either.Success(Unit)
-    override suspend fun getById(id: Long): Either<Failure, Registration> = Either.Error(Failure.UnknownFailure("fake"))
     override suspend fun updateField(
         registration: Registration,
         field: FielTypeRegister,
@@ -72,7 +71,7 @@ class FakeReservationRepository(
 
     // --- metodos no usados por este flujo ---
     override suspend fun register(reservation: Reservation): Either<Failure, Unit> = Either.Success(Unit)
-    override suspend fun getById(id: Long): Either<Failure, Reservation> = Either.Error(Failure.UnknownFailure("fake"))
+    override suspend fun getById(remoteId: String): Either<Failure, Reservation> = Either.Error(Failure.UnknownFailure("fake"))
     override suspend fun updateAttentionState(
         reservation: Reservation,
         status: ReservationStatus

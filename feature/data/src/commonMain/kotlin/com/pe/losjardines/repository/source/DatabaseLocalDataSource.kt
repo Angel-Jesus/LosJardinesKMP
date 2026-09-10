@@ -117,6 +117,12 @@ internal class DatabaseLocalDataSource(
         }
     }
 
+    override suspend fun getReservationByRemoteId(remoteId: String): Either<Failure, Reservation> {
+        return callDatabase {
+            databaseManager.getReservationByRemoteId(remoteId)?.toDomain()
+        }
+    }
+
     override suspend fun moveReservationToTrash(
         reservation: Reservation,
         dateDeleted: Long,

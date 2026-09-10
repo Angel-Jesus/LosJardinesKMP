@@ -18,6 +18,7 @@ import com.pe.losjardines.usecases.content.UpdateClientInfoUseCase
 import com.pe.losjardines.domain.model.Country
 import com.pe.losjardines.domain.model.FielTypeRegister.Companion.getRegisterUpdate
 import com.pe.losjardines.domain.model.FilterValues
+import com.pe.losjardines.domain.model.Registration
 import com.pe.losjardines.domain.model.Region
 import com.pe.losjardines.domain.model.TravelReason
 import com.pe.losjardines.domain.model.UpdateParams
@@ -47,14 +48,14 @@ class ConsultationViewModel(
             is ConsultationEvent.ValueChanged -> valueChanged(event.value, event.type)
             is ConsultationEvent.GetClientsRegister -> getClientsRegister(event.filter)
             is ConsultationEvent.UpdateClientInformation -> updateClientInformation(event.newValue, event.fieldParams)
-            is ConsultationEvent.DeleteClientInformation -> deleteClientInformation(event.id, event.remoteId)
+            is ConsultationEvent.DeleteClientInformation -> deleteClientInformation(event.registration)
         }
     }
 
-    private fun deleteClientInformation(id: Long, remoteId: String){
+    private fun deleteClientInformation(registration: Registration){
         updateState { copy(loading = true) }
         executeTask(
-            task = { deleteClientUseCase.run(id, remoteId) },
+            task = { deleteClientUseCase.run(registration) },
             onSuccess = {
                 getClientsRegister()
                 updateState { copy(loading = false) }
@@ -69,7 +70,7 @@ class ConsultationViewModel(
         updateState { copy(loading = true) }
 
         val updateParams = UpdateParams(
-           registration = uiState.value.clientsRegister.firstOrNull{ it.id == fieldParams.id },
+           registration = uiState.value.clientsRegister.firstOrNull{ it.remoteId == fieldParams.idNetwork },
            newValue = newValue,
            fieldTypeRegister = fieldParams.field?.toFielTypeRegister()
         )
@@ -78,7 +79,7 @@ class ConsultationViewModel(
             task = { updateClientInfoUseCase.run(updateParams) },
             onSuccess = {
                 val clientUpdate = uiState.value.clientsRegister.map {
-                    if(it.id == fieldParams.id){
+                    if(it.remoteId == fieldParams.idNetwork){
                         updateParams.registration?.let { registration ->
                             updateParams.fieldTypeRegister?.getRegisterUpdate(newValue, registration)
                         } ?: it

@@ -9,5 +9,5 @@ class GetReservationByIdUseCase(
     private val reservationRepository: ReservationRepository
 ) {
     @Throws(Exception::class, CancellationException::class)
-    suspend fun run(id: Long): Reservation = reservationRepository.getById(id).getOrThrow()
+    suspend fun run(remoteId: String): Reservation = reservationRepository.getById(remoteId).getOrThrow()
 }

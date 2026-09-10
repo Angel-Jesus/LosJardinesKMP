@@ -67,7 +67,7 @@ class RegistrationViewModel(
             is RegistrationEvent.GetCatalogInformation -> getCatalogInformation()
             is RegistrationEvent.ValueChanged -> valueChanged(event.value, event.field)
             is RegistrationEvent.SaveData -> saveData()
-            is RegistrationEvent.LoadReservation -> loadReservation(event.id)
+            is RegistrationEvent.LoadReservation -> loadReservation(event.remoteId)
         }
     }
 
@@ -141,9 +141,9 @@ class RegistrationViewModel(
     private fun roomConflictMessage(reservation: Reservation): String =
         "La habitación ${reservation.room} ya tiene una reserva (${reservation.dateEnter} - ${reservation.dateExit}) que se cruza con las fechas seleccionadas."
 
-    private fun loadReservation(id: Long) {
+    private fun loadReservation(remoteId: String) {
         executeTask(
-            task = { getReservationByIdUseCase.run(id) },
+            task = { getReservationByIdUseCase.run(remoteId) },
             onSuccess = { reservation ->
                 updateState {
                     copy(

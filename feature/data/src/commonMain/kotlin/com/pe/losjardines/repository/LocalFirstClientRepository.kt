@@ -13,7 +13,12 @@ import com.pe.losjardines.repository.source.RemoteDataSource
 import com.pe.losjardines.utils.StateProcess
 import com.pe.losjardines.utils.generateRemoteDocumentId
 
-internal class ClientRepositoryImpl(
+/**
+ * Estrategia de escritorio: la base local es la fuente de verdad y la nube se sincroniza en
+ * paralelo. Si una escritura remota no sale por falta de red, la fila local queda marcada como
+ * PENDING_* para reintentarla mas tarde.
+ */
+internal class LocalFirstClientRepository(
     private val local: LocalDataSource,
     private val remote: RemoteDataSource
 ) : ClientRepository {
@@ -24,9 +29,6 @@ internal class ClientRepositoryImpl(
         return resolveWriteState(StateProcess.PENDING_INSERT) { remote.sendClient(toSave) }
             .flatMap { state -> local.saveCustomerInformation(toSave, state.description) }
     }
-
-    override suspend fun getById(id: Long): Either<Failure, Registration> =
-        local.getRegistrationById(id)
 
     override suspend fun getRegistered(
         dateInit: Long,

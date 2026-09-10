@@ -48,12 +48,16 @@ sealed class ItemsContentNavScreen(
     ) {
         const val ARG_RESERVATION_ID = "reservationId"
 
-        /** Ruta que declara el argumento opcional `reservationId` (modo check-in). */
+        /**
+         * Ruta que declara el argumento opcional `reservationId` (modo check-in).
+         * Viaja el id remoto de la reserva, que es el unico que existe en las dos estrategias
+         * de datos: en movil no hay fila local con id numerico.
+         */
         val routeWithArgs = "$route?$ARG_RESERVATION_ID={$ARG_RESERVATION_ID}"
 
-        /** Construye la ruta de navegación. Con [reservationId] entra en modo check-in. */
-        fun createRoute(reservationId: Long? = null): String =
-            if (reservationId != null) "$route?$ARG_RESERVATION_ID=$reservationId" else route
+        /** Construye la ruta de navegación. Con [reservationRemoteId] entra en modo check-in. */
+        fun createRoute(reservationRemoteId: String? = null): String =
+            if (!reservationRemoteId.isNullOrEmpty()) "$route?$ARG_RESERVATION_ID=$reservationRemoteId" else route
     }
 
     data object ReservationRegisterNavScreen : ItemsContentNavScreen(

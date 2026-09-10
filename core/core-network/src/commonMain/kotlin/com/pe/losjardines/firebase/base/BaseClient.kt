@@ -25,9 +25,6 @@ abstract class BaseClient(
             val firebaseAuthType = FirebaseAuthErrorType.fromFirebaseAuthException(e)
             Either.Error(Failure.FirebaseAuthFailure(messageError = firebaseAuthType.getMessage()))
         } catch (e: CancellationException) {
-            // La cancelacion de la corrutina debe propagarse para respetar la concurrencia
-            // estructurada; envolverla en un Failure la muestra al usuario como si fuera
-            // un error real ("StandaloneCoroutine was cancelled").
             throw e
         }
         catch (e: Exception) {
@@ -44,9 +41,6 @@ abstract class BaseClient(
             val firestoreType = FirestoreErrorType.fromFirestoreException(e)
             Either.Error(Failure.FirestoreFailure(messageError = firestoreType.getMessage()))
         } catch (e: CancellationException) {
-            // La cancelacion de la corrutina debe propagarse para respetar la concurrencia
-            // estructurada; envolverla en un Failure la muestra al usuario como si fuera
-            // un error real ("StandaloneCoroutine was cancelled").
             throw e
         }
         catch (e: Exception) {

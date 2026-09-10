@@ -69,7 +69,11 @@ fun getCurrentMillis(): Long = Clock.System.now().toEpochMilliseconds()
 
 fun getCurrentYear(): String = getDateNow().year.toString()
 
-fun generateFirebaseDocumentId(): String{
+/**
+ * Identificador con que se publica un documento en la nube: marca de tiempo UTC compacta.
+ * Solo lo usa la capa de datos; el dominio nunca decide el formato del id remoto.
+ */
+fun generateRemoteDocumentId(): String{
     val dateTimeInUtc = getDateNow()
     val year = dateTimeInUtc.year
     val month = dateTimeInUtc.monthNumber.toStrInt()

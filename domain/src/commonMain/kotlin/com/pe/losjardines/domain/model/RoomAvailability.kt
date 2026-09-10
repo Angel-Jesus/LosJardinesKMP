@@ -1,4 +1,4 @@
-package com.pe.losjardines.usecases.model
+package com.pe.losjardines.domain.model
 
 /**
  * Resultado de validar si una habitación está disponible para un rango de fechas al registrar
@@ -12,5 +12,5 @@ sealed interface RoomAvailability {
      * Existe una reserva activa que choca con el rango solicitado en la misma habitación.
      * [reservation] es la reserva en conflicto detectada.
      */
-    data class Conflict(val reservation: ReservationDto) : RoomAvailability
+    data class Conflict(val reservation: Reservation) : RoomAvailability
 }

@@ -1,4 +1,4 @@
-package com.pe.losjardines.usecases.model
+package com.pe.losjardines.domain.model
 
 enum class ReservationStatus(val value: String, val description: String) {
     CHECK_IN("Check-in", "Reservado"),

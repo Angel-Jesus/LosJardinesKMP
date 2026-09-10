@@ -2,16 +2,16 @@ package com.pe.losjardines.repository.db.mapper
 
 import com.pe.losjardines.model.RegistrationDb
 import com.pe.losjardines.model.TrashDb
-import com.pe.losjardines.usecases.model.RegistrationDto
+import com.pe.losjardines.domain.model.Registration
 import com.pe.losjardines.utils.dateToEpochMillis
 import com.pe.losjardines.utils.toLocalDate
 import com.pe.losjardines.utils.toSmartString
-import compelosjardinescache.Registration
+import compelosjardinescache.Registration as RegistrationEntity
 
-fun RegistrationDto.toData(state: String): RegistrationDb = RegistrationDb(
+fun Registration.toData(state: String): RegistrationDb = RegistrationDb(
     id = this.id,
     collection = this.collection,
-    idFirebase = this.idFirebase,
+    idFirebase = this.remoteId,
     country = this.country,
     dateEnter = this.dateEnter.dateToEpochMillis(),
     dateExit = this.dateExit.dateToEpochMillis(),
@@ -29,10 +29,10 @@ fun RegistrationDto.toData(state: String): RegistrationDb = RegistrationDb(
     state = state
 )
 
-fun RegistrationDto.toTrashData(dateDeleted: Long, state: String): TrashDb = TrashDb(
+fun Registration.toTrashData(dateDeleted: Long, state: String): TrashDb = TrashDb(
     id = this.id,
     collection = this.collection,
-    idFirebase = this.idFirebase,
+    idFirebase = this.remoteId,
     country = this.country,
     dateEnter = this.dateEnter.dateToEpochMillis(),
     dateExit = this.dateExit.dateToEpochMillis(),
@@ -51,10 +51,10 @@ fun RegistrationDto.toTrashData(dateDeleted: Long, state: String): TrashDb = Tra
     state = state
 )
 
-fun Registration.toDomain(): RegistrationDto = RegistrationDto(
+fun RegistrationEntity.toDomain(): Registration = Registration(
     id = this.id,
     collection = this.collection,
-    idFirebase = this.idFirebase,
+    remoteId = this.idFirebase,
     country = this.country.orEmpty(),
     dateEnter = this.dateEnter.toLocalDate(),
     dateExit = this.dateExit.toLocalDate(),

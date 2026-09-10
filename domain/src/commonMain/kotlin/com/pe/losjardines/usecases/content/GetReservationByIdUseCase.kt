@@ -1,19 +1,13 @@
 package com.pe.losjardines.usecases.content
 
-import com.pe.losjardines.base.either.Either
-import com.pe.losjardines.base.error.toException
-import com.pe.losjardines.repository.DatabaseRepository
-import com.pe.losjardines.usecases.model.ReservationDto
+import com.pe.losjardines.base.extensions.getOrThrow
+import com.pe.losjardines.domain.model.Reservation
+import com.pe.losjardines.domain.repository.ReservationRepository
 import kotlin.coroutines.cancellation.CancellationException
 
 class GetReservationByIdUseCase(
-    private val databaseRepository: DatabaseRepository
+    private val reservationRepository: ReservationRepository
 ) {
     @Throws(Exception::class, CancellationException::class)
-    suspend fun run(id: Long): ReservationDto {
-        return when (val result = databaseRepository.getReservationById(id)) {
-            is Either.Success -> result.data
-            is Either.Error -> throw result.error.toException()
-        }
-    }
+    suspend fun run(id: Long): Reservation = reservationRepository.getById(id).getOrThrow()
 }

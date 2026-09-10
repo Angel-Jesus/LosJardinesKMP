@@ -6,7 +6,7 @@ import com.pe.losjardines.presentation.content.room.contract.RoomEvent
 import com.pe.losjardines.presentation.content.room.contract.RoomState
 import com.pe.losjardines.usecases.content.GetRoomStateUseCase
 import com.pe.losjardines.usecases.content.UpdateStateRoomUseCase
-import com.pe.losjardines.usecases.model.RoomDto
+import com.pe.losjardines.domain.model.Room
 
 class RoomViewModel(
     private val getRoomStateUseCase: GetRoomStateUseCase,
@@ -19,7 +19,7 @@ class RoomViewModel(
         }
     }
 
-    private fun updateStateRoom(room: RoomDto) {
+    private fun updateStateRoom(room: Room) {
         updateState { copy(loading = true) }
 
         executeTask(

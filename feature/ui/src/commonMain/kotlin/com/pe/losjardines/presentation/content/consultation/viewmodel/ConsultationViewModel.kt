@@ -15,12 +15,12 @@ import com.pe.losjardines.usecases.catalog.GetReasonTravelsUseCase
 import com.pe.losjardines.usecases.catalog.GetRegionsUseCase
 import com.pe.losjardines.usecases.content.DeleteClientUseCase
 import com.pe.losjardines.usecases.content.UpdateClientInfoUseCase
-import com.pe.losjardines.usecases.model.CountryDto
-import com.pe.losjardines.usecases.model.FielTypeRegister.Companion.getRegisterUpdate
-import com.pe.losjardines.usecases.model.FilterValues
-import com.pe.losjardines.usecases.model.RegionDto
-import com.pe.losjardines.usecases.model.TravelReasonDto
-import com.pe.losjardines.usecases.model.UpdateParams
+import com.pe.losjardines.domain.model.Country
+import com.pe.losjardines.domain.model.FielTypeRegister.Companion.getRegisterUpdate
+import com.pe.losjardines.domain.model.FilterValues
+import com.pe.losjardines.domain.model.Region
+import com.pe.losjardines.domain.model.TravelReason
+import com.pe.losjardines.domain.model.UpdateParams
 import com.pe.losjardines.utils.companions.EMPTY
 import com.pe.losjardines.utils.constance.MonthFilter
 import com.pe.losjardines.utils.getCurrentYear
@@ -47,14 +47,14 @@ class ConsultationViewModel(
             is ConsultationEvent.ValueChanged -> valueChanged(event.value, event.type)
             is ConsultationEvent.GetClientsRegister -> getClientsRegister(event.filter)
             is ConsultationEvent.UpdateClientInformation -> updateClientInformation(event.newValue, event.fieldParams)
-            is ConsultationEvent.DeleteClientInformation -> deleteClientInformation(event.id, event.idFirebase)
+            is ConsultationEvent.DeleteClientInformation -> deleteClientInformation(event.id, event.remoteId)
         }
     }
 
-    private fun deleteClientInformation(id: Long, idFirebase: String){
+    private fun deleteClientInformation(id: Long, remoteId: String){
         updateState { copy(loading = true) }
         executeTask(
-            task = { deleteClientUseCase.run(id, idFirebase) },
+            task = { deleteClientUseCase.run(id, remoteId) },
             onSuccess = {
                 getClientsRegister()
                 updateState { copy(loading = false) }
@@ -69,7 +69,7 @@ class ConsultationViewModel(
         updateState { copy(loading = true) }
 
         val updateParams = UpdateParams(
-           registrationDto = uiState.value.clientsRegister.firstOrNull{ it.id == fieldParams.id },
+           registration = uiState.value.clientsRegister.firstOrNull{ it.id == fieldParams.id },
            newValue = newValue,
            fieldTypeRegister = fieldParams.field?.toFielTypeRegister()
         )
@@ -79,8 +79,8 @@ class ConsultationViewModel(
             onSuccess = {
                 val clientUpdate = uiState.value.clientsRegister.map {
                     if(it.id == fieldParams.id){
-                        updateParams.registrationDto?.let { registrationDto ->
-                            updateParams.fieldTypeRegister?.getRegisterUpdate(newValue, registrationDto)
+                        updateParams.registration?.let { registration ->
+                            updateParams.fieldTypeRegister?.getRegisterUpdate(newValue, registration)
                         } ?: it
                     }else{
                         it
@@ -152,8 +152,8 @@ class ConsultationViewModel(
     }
 
     data class CatalogState(
-        val countries: List<CountryDto> = emptyList(),
-        val regions: List<RegionDto> = emptyList(),
-        val travelReasons: List<TravelReasonDto> = emptyList()
+        val countries: List<Country> = emptyList(),
+        val regions: List<Region> = emptyList(),
+        val travelReasons: List<TravelReason> = emptyList()
     )
 }

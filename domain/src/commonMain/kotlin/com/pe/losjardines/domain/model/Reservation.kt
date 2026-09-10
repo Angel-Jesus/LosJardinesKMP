@@ -1,11 +1,11 @@
-package com.pe.losjardines.usecases.model
+package com.pe.losjardines.domain.model
 
 import com.pe.losjardines.utils.calculateNights
 
-data class ReservationDto(
+data class Reservation(
     val collection: String,
     val id: Long? = null,
-    val idFirebase: String,
+    val remoteId: String,
     val userName: String,
     val dateEnter: String,
     val dateExit: String,
@@ -24,8 +24,8 @@ data class ReservationDto(
 )
 
 /**
- * Cantidad de días que ocupa la reserva/habitación, calculada entre [ReservationDto.dateEnter]
- * y [ReservationDto.dateExit] (formato `dd/MM/yyyy`). Devuelve como mínimo 1 y 0 si las fechas
+ * Cantidad de días que ocupa la reserva/habitación, calculada entre [Reservation.dateEnter]
+ * y [Reservation.dateExit] (formato `dd/MM/yyyy`). Devuelve como mínimo 1 y 0 si las fechas
  * no son válidas.
  */
-fun ReservationDto.occupiedDays(): Int = calculateNights(dateEnter, dateExit)
+fun Reservation.occupiedDays(): Int = calculateNights(dateEnter, dateExit)

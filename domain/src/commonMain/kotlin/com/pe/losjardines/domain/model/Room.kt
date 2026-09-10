@@ -1,6 +1,6 @@
-package com.pe.losjardines.usecases.model
+package com.pe.losjardines.domain.model
 
-data class RoomDto(
+data class Room(
     val room: String,
     val price: Int,
     val state: Boolean

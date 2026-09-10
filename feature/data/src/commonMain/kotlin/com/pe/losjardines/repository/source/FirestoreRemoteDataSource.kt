@@ -1,58 +1,58 @@
-package com.pe.losjardines.repository.firestore
+package com.pe.losjardines.repository.source
 
 import com.pe.losjardines.base.either.Either
 import com.pe.losjardines.base.error.Failure
 import com.pe.losjardines.firebase.base.BaseClient
 import com.pe.losjardines.firebase.firestore.FirestoreConstance
 import com.pe.losjardines.firebase.firestore.FirestoreManager
-import com.pe.losjardines.repository.FirestoreRepository
+
 import com.pe.losjardines.repository.firestore.mapper.toData
 import com.pe.losjardines.repository.firestore.mapper.toDomain
 import com.pe.losjardines.repository.firestore.mapper.toFirestoreField
 import com.pe.losjardines.repository.firestore.mapper.toTrashData
-import com.pe.losjardines.usecases.model.FielTypeRegister
-import com.pe.losjardines.usecases.model.RegistrationDto
-import com.pe.losjardines.usecases.model.ReservationDto
-import com.pe.losjardines.usecases.model.RoomDto
+import com.pe.losjardines.domain.model.FielTypeRegister
+import com.pe.losjardines.domain.model.Registration
+import com.pe.losjardines.domain.model.Reservation
+import com.pe.losjardines.domain.model.Room
 import com.pe.losjardines.utils.NetworkChecker
 
-class FirestoreRepositoryImpl(
+internal class FirestoreRemoteDataSource(
     private val firebaseManager: FirestoreManager,
     networkChecker: NetworkChecker
-): BaseClient(networkChecker), FirestoreRepository {
-    override suspend fun sendClient(registrationDto: RegistrationDto): Either<Failure, Unit> {
+): BaseClient(networkChecker), RemoteDataSource {
+    override suspend fun sendClient(registration: Registration): Either<Failure, Unit> {
         return callFirestore {
-            firebaseManager.send(registrationDto.collection, registrationDto.toData())
+            firebaseManager.send(registration.collection, registration.toData())
         }
     }
 
-    override suspend fun sendToTrash(registrationDto: RegistrationDto, dateDeleted: Long): Either<Failure, Unit> {
+    override suspend fun sendToTrash(registration: Registration, dateDeleted: Long): Either<Failure, Unit> {
         return callFirestore {
-            firebaseManager.sendTrash(registrationDto.toTrashData(dateDeleted))
+            firebaseManager.sendTrash(registration.toTrashData(dateDeleted))
         }
     }
 
-    override suspend fun deleteClient(registrationDto: RegistrationDto): Either<Failure, Unit> {
+    override suspend fun deleteClient(registration: Registration): Either<Failure, Unit> {
         return callFirestore {
-            firebaseManager.delete(registrationDto.collection, registrationDto.idFirebase)
+            firebaseManager.delete(registration.collection, registration.remoteId)
         }
     }
 
     override suspend fun updateClientField(
-        registrationDto: RegistrationDto,
+        registration: Registration,
         field: FielTypeRegister,
         value: Any
     ): Either<Failure, Unit> {
         return callFirestore {
             firebaseManager.update(
-                registrationDto.collection,
-                registrationDto.idFirebase,
+                registration.collection,
+                registration.remoteId,
                 mapOf(field.toFirestoreField() to value)
             )
         }
     }
 
-    override suspend fun updateRoomState(room: RoomDto): Either<Failure, Unit> {
+    override suspend fun updateRoomState(room: Room): Either<Failure, Unit> {
         return callFirestore {
             firebaseManager.update(
                 FirestoreConstance.ROOMS_COLLECTION,
@@ -62,52 +62,52 @@ class FirestoreRepositoryImpl(
         }
     }
 
-    override suspend fun getRoomState(): Either<Failure, List<RoomDto>> {
+    override suspend fun getRoomState(): Either<Failure, List<Room>> {
         return callFirestore {
             firebaseManager.getRoomState().map { it.toData() }
         }
     }
 
-    override suspend fun getRegistrationsByCollection(collection: String): Either<Failure, List<RegistrationDto>> {
+    override suspend fun getRegistrationsByCollection(collection: String): Either<Failure, List<Registration>> {
         return callFirestore {
             firebaseManager.getRegistrations(collection).map { it.toDomain(collection) }
         }
     }
 
-    override suspend fun getReservationsByCollection(): Either<Failure, List<ReservationDto>> {
+    override suspend fun getReservationsByCollection(): Either<Failure, List<Reservation>> {
         return callFirestore {
             firebaseManager.getReservations().map { it.toDomain() }
         }
     }
 
-    override suspend fun sendReservation(reservationDto: ReservationDto): Either<Failure, Unit> {
+    override suspend fun sendReservation(reservation: Reservation): Either<Failure, Unit> {
         return callFirestore {
-            firebaseManager.sendReservation(reservationDto.toData())
+            firebaseManager.sendReservation(reservation.toData())
         }
     }
 
     override suspend fun updateReservationAttentionState(
-        reservationDto: ReservationDto,
+        reservation: Reservation,
         attentionState: String
     ): Either<Failure, Unit> {
         return callFirestore {
             firebaseManager.update(
                 FirestoreConstance.RESERVATION_COLLECTION,
-                reservationDto.idFirebase,
+                reservation.remoteId,
                 mapOf(FirestoreConstance.ATTENTION_STATE_FIELD to attentionState)
             )
         }
     }
 
-    override suspend fun sendReservationToTrash(reservationDto: ReservationDto, dateDeleted: Long): Either<Failure, Unit> {
+    override suspend fun sendReservationToTrash(reservation: Reservation, dateDeleted: Long): Either<Failure, Unit> {
         return callFirestore {
-            firebaseManager.sendTrash(reservationDto.toTrashData(dateDeleted))
+            firebaseManager.sendTrash(reservation.toTrashData(dateDeleted))
         }
     }
 
-    override suspend fun deleteReservation(reservationDto: ReservationDto): Either<Failure, Unit> {
+    override suspend fun deleteReservation(reservation: Reservation): Either<Failure, Unit> {
         return callFirestore {
-            firebaseManager.delete(FirestoreConstance.RESERVATION_COLLECTION, reservationDto.idFirebase)
+            firebaseManager.delete(FirestoreConstance.RESERVATION_COLLECTION, reservation.remoteId)
         }
     }
 }

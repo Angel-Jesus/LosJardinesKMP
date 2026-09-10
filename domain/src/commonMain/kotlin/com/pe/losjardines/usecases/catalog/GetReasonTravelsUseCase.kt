@@ -1,19 +1,13 @@
 package com.pe.losjardines.usecases.catalog
 
-import com.pe.losjardines.base.either.Either
-import com.pe.losjardines.base.error.toException
-import com.pe.losjardines.repository.DatabaseRepository
-import com.pe.losjardines.usecases.model.TravelReasonDto
+import com.pe.losjardines.base.extensions.getOrThrow
+import com.pe.losjardines.domain.model.TravelReason
+import com.pe.losjardines.domain.repository.CatalogRepository
 import kotlin.coroutines.cancellation.CancellationException
 
 class GetReasonTravelsUseCase(
-    private val databaseRepository: DatabaseRepository
+    private val catalogRepository: CatalogRepository
 ){
     @Throws(Exception::class, CancellationException::class)
-    suspend fun run(): List<TravelReasonDto> {
-        return when(val result = databaseRepository.getReasonTravels()){
-            is Either.Success -> result.data
-            is Either.Error -> throw result.error.toException()
-        }
-    }
+    suspend fun run(): List<TravelReason> = catalogRepository.getTravelReasons().getOrThrow()
 }

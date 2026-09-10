@@ -39,8 +39,8 @@ import com.pe.losjardines.presentation.components.ItemCard
 import com.pe.losjardines.presentation.content.home.contract.HomeEvent
 import com.pe.losjardines.presentation.content.home.contract.HomeUiState
 import com.pe.losjardines.presentation.content.home.viewmodel.HomeViewModel
-import com.pe.losjardines.usecases.model.ReservationDto
-import com.pe.losjardines.usecases.model.occupiedDays
+import com.pe.losjardines.domain.model.Reservation
+import com.pe.losjardines.domain.model.occupiedDays
 import com.pe.losjardines.utils.orZero
 import com.pe.losjardines.values.AppTheme
 import com.pe.losjardines.values.AppTypography
@@ -54,7 +54,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun HomeMobileScreen(
     title: String,
     onLogout: () -> Unit,
-    onCheckIn: (ReservationDto) -> Unit = {},
+    onCheckIn: (Reservation) -> Unit = {},
     viewModel: HomeViewModel = koinViewModel(),
 ){
     val uiState by viewModel.uiState.collectAsState()
@@ -85,7 +85,7 @@ private fun HomeMobileContent(
     title: String,
     dispatcher: (HomeEvent) -> Unit,
     onLogout: () -> Unit,
-    onCheckIn: (ReservationDto) -> Unit = {},
+    onCheckIn: (Reservation) -> Unit = {},
     typography: AppTypography = LocalAppTypographyCore.current
 ) {
     Column(modifier = Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
@@ -148,8 +148,8 @@ private fun HomeMobileContent(
 private fun ReservationSection(
     modifier: Modifier = Modifier,
     typography: AppTypography = LocalAppTypographyCore.current,
-    reservations: List<ReservationDto>,
-    onCheckIn: (ReservationDto) -> Unit = {}
+    reservations: List<Reservation>,
+    onCheckIn: (Reservation) -> Unit = {}
 ){
     if(reservations.isNotEmpty()){
         LazyColumn(modifier = modifier) {
@@ -247,10 +247,10 @@ private fun SummaryRegister(
 @Composable
 private fun HomeMobileContentPreview(){
     val reservationMocks = listOf(
-        ReservationDto(
+        Reservation(
             collection = "reservations",
             id = 1L,
-            idFirebase = "abc123XYZ",
+            remoteId = "abc123XYZ",
             userName = "Carlos Mendoza",
             dateEnter = "2024-12-01",
             dateExit = "2024-12-05",
@@ -265,10 +265,10 @@ private fun HomeMobileContentPreview(){
             observation = "Cliente frecuente, prefiere vista al jardín",
             companions = listOf("Ana Mendoza", "Luis Mendoza")
         ),
-        ReservationDto(
+        Reservation(
             collection = "reservations",
             id = 2L,
-            idFirebase = "def456ABC",
+            remoteId = "def456ABC",
             userName = "María Torres",
             dateEnter = "2024-12-10",
             dateExit = "2024-12-12",
@@ -283,10 +283,10 @@ private fun HomeMobileContentPreview(){
             observation = "Llegada tardía después de las 10pm",
             companions = listOf("Jorge Torres")
         ),
-        ReservationDto(
+        Reservation(
             collection = "reservations",
             id = 3L,
-            idFirebase = "ghi789DEF",
+            remoteId = "ghi789DEF",
             userName = "Roberto Silva",
             dateEnter = "2024-12-15",
             dateExit = "2024-12-20",
@@ -301,10 +301,10 @@ private fun HomeMobileContentPreview(){
             observation = "Sin observaciones",
             companions = emptyList()
         ),
-        ReservationDto(
+        Reservation(
             collection = "reservations",
             id = 4L,
-            idFirebase = "jkl012GHI",
+            remoteId = "jkl012GHI",
             userName = "Lucía Ramírez",
             dateEnter = "2024-12-22",
             dateExit = "2024-12-26",

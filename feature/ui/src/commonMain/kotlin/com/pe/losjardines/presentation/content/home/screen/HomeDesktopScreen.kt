@@ -33,8 +33,8 @@ import com.pe.losjardines.presentation.components.ItemCard
 import com.pe.losjardines.presentation.content.home.contract.HomeEvent
 import com.pe.losjardines.presentation.content.home.contract.HomeUiState
 import com.pe.losjardines.presentation.content.home.viewmodel.HomeViewModel
-import com.pe.losjardines.usecases.model.ReservationDto
-import com.pe.losjardines.usecases.model.occupiedDays
+import com.pe.losjardines.domain.model.Reservation
+import com.pe.losjardines.domain.model.occupiedDays
 import com.pe.losjardines.values.AppTypography
 import com.pe.losjardines.values.LocalAppTypographyCore
 import com.pe.losjardines.values.SidebarBorderDark
@@ -43,7 +43,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun HomeDesktopScreen(
     title: String,
-    onCheckIn: (ReservationDto) -> Unit = {},
+    onCheckIn: (Reservation) -> Unit = {},
     viewModel: HomeViewModel = koinViewModel(),
 ){
     val uiState by viewModel.uiState.collectAsState()
@@ -73,7 +73,7 @@ internal fun HomeDesktopContent(
     uiState: HomeUiState,
     title: String,
     dispatcher: (HomeEvent) -> Unit,
-    onCheckIn: (ReservationDto) -> Unit = {},
+    onCheckIn: (Reservation) -> Unit = {},
     typography: AppTypography = LocalAppTypographyCore.current
 ) {
     Column(

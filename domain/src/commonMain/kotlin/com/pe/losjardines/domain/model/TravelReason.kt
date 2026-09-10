@@ -1,6 +1,6 @@
-package com.pe.losjardines.usecases.model
+package com.pe.losjardines.domain.model
 
-data class TravelReasonDto(
+data class TravelReason(
     val id: String,
     val code: String,
     val description: String

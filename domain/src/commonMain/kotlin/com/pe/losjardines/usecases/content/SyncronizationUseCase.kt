@@ -1,15 +1,10 @@
 package com.pe.losjardines.usecases.content
 
-import com.pe.losjardines.repository.DatabaseRepository
+import com.pe.losjardines.domain.repository.CatalogRepository
 
+/** Deja listos los catalogos maestros antes de abrir el formulario de registro. */
 class SyncronizationUseCase(
-    private val databaseRepository: DatabaseRepository
+    private val catalogRepository: CatalogRepository
 ) {
-    suspend fun invoke(){
-        if(databaseRepository.isSyncronized()) return
-        databaseRepository.syncCountries()
-        databaseRepository.syncRegions()
-        databaseRepository.syncReasonTravels()
-        databaseRepository.syncTypeRooms()
-    }
+    suspend fun invoke() = catalogRepository.ensureAvailable()
 }

@@ -12,10 +12,10 @@ import com.pe.losjardines.usecases.catalog.GetRegionsUseCase
 import com.pe.losjardines.usecases.catalog.GetTypeRoomUseCase
 import com.pe.losjardines.usecases.content.DeleteReservationUseCase
 import com.pe.losjardines.usecases.content.GetReservationsUseCase
-import com.pe.losjardines.usecases.model.CountryDto
-import com.pe.losjardines.usecases.model.RegionDto
-import com.pe.losjardines.usecases.model.ReservationStatus
-import com.pe.losjardines.usecases.model.TypeRoomDto
+import com.pe.losjardines.domain.model.Country
+import com.pe.losjardines.domain.model.Region
+import com.pe.losjardines.domain.model.ReservationStatus
+import com.pe.losjardines.domain.model.TypeRoom
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
@@ -32,7 +32,7 @@ class ReservationViewModel(
         when(event){
             is ReservationEvent.GetReservations -> getReservations()
             is ReservationEvent.UpdateReservationInformation -> updateReservationInformation(event.newValue, event.fieldParams)
-            is ReservationEvent.DeleteReservationInformation -> deleteReservationInformation(event.id, event.idFirebase)
+            is ReservationEvent.DeleteReservationInformation -> deleteReservationInformation(event.id, event.remoteId)
             is ReservationEvent.FilterReservations -> filterReservations(event.reservationStatus)
         }
     }
@@ -72,10 +72,10 @@ class ReservationViewModel(
         updateState { copy(loading = false) }
     }
 
-    private fun deleteReservationInformation(id: Long, idFirebase: String) {
+    private fun deleteReservationInformation(id: Long, remoteId: String) {
         updateState { copy(loading = true) }
         executeTask(
-            task = { deleteReservationUseCase.run(id, idFirebase) },
+            task = { deleteReservationUseCase.run(id, remoteId) },
             onSuccess = {
                 getReservations()
                 updateState { copy(loading = false) }
@@ -110,8 +110,8 @@ class ReservationViewModel(
     }
 
     data class CatalogState(
-        val countries: List<CountryDto> = emptyList(),
-        val regions: List<RegionDto> = emptyList(),
-        val typeRooms: List<TypeRoomDto> = emptyList()
+        val countries: List<Country> = emptyList(),
+        val regions: List<Region> = emptyList(),
+        val typeRooms: List<TypeRoom> = emptyList()
     )
 }

@@ -1,11 +1,9 @@
 package com.pe.losjardines.usecases.login
 
-import com.pe.losjardines.repository.AuthRepository
+import com.pe.losjardines.domain.repository.AuthRepository
 
 class LogoutUseCase(
-    private val firebaseAuthRepository: AuthRepository
+    private val authRepository: AuthRepository
 ) {
-    suspend fun invoke(){
-        firebaseAuthRepository.logout()
-    }
+    suspend fun invoke() = authRepository.logout()
 }

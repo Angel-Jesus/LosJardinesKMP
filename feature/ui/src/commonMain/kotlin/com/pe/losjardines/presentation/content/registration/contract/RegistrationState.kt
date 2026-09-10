@@ -2,7 +2,7 @@ package com.pe.losjardines.presentation.content.registration.contract
 
 import androidx.compose.ui.text.input.TextFieldValue
 import com.pe.losjardines.base.ui.BaseUiState
-import com.pe.losjardines.usecases.model.ReservationDto
+import com.pe.losjardines.domain.model.Reservation
 import com.pe.losjardines.utils.companions.EMPTY
 
 data class RegistrationState(
@@ -20,5 +20,5 @@ data class RegistrationState(
     val rate: TextFieldValue = TextFieldValue(),
     val observation: TextFieldValue = TextFieldValue(),
     /** Reserva de origen cuando la pantalla opera en modo check-in; `null` en registro normal. */
-    val reservation: ReservationDto? = null
+    val reservation: Reservation? = null
 ): BaseUiState

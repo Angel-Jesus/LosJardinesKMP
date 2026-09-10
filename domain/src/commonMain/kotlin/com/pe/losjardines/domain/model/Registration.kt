@@ -1,9 +1,9 @@
-package com.pe.losjardines.usecases.model
+package com.pe.losjardines.domain.model
 
-data class RegistrationDto(
+data class Registration(
     val collection: String,
     val id: Long? = null,
-    val idFirebase: String = "",
+    val remoteId: String = "",
     val country: String,
     val dateEnter: String,
     val dateExit: String,

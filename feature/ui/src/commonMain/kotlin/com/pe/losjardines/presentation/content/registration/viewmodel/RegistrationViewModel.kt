@@ -17,13 +17,13 @@ import com.pe.losjardines.usecases.content.CheckInReservationUseCase
 import com.pe.losjardines.usecases.content.GetReservationByIdUseCase
 import com.pe.losjardines.usecases.content.SaveCustomerRegistrationUseCase
 import com.pe.losjardines.usecases.content.ValidateRoomAvailabilityUseCase
-import com.pe.losjardines.usecases.model.CountryDto
-import com.pe.losjardines.usecases.model.RegionDto
-import com.pe.losjardines.usecases.model.RegistrationDto
-import com.pe.losjardines.usecases.model.ReservationDto
-import com.pe.losjardines.usecases.model.RoomAvailability
-import com.pe.losjardines.usecases.model.TravelReasonDto
-import com.pe.losjardines.usecases.model.TypeRoomDto
+import com.pe.losjardines.domain.model.Country
+import com.pe.losjardines.domain.model.Region
+import com.pe.losjardines.domain.model.Registration
+import com.pe.losjardines.domain.model.Reservation
+import com.pe.losjardines.domain.model.RoomAvailability
+import com.pe.losjardines.domain.model.TravelReason
+import com.pe.losjardines.domain.model.TypeRoom
 import com.pe.losjardines.utils.companions.EMPTY
 import com.pe.losjardines.utils.getDateNow
 import com.pe.losjardines.utils.getDayNow
@@ -75,7 +75,7 @@ class RegistrationViewModel(
         val collection = getDateNow().year.toString()
         val reservation = uiState.value.reservation
 
-        val customerInformation = RegistrationDto(
+        val customerInformation = Registration(
             collection = collection,
             country = country.value,
             dateEnter = checkInDate.value,
@@ -102,7 +102,7 @@ class RegistrationViewModel(
                         dateEnter = customerInformation.dateEnter,
                         dateExit = customerInformation.dateExit,
                         excludeReservationId = reservation?.id,
-                        excludeIdFirebase = reservation?.idFirebase
+                        excludeRemoteId = reservation?.remoteId
                     )
                 )
 
@@ -138,7 +138,7 @@ class RegistrationViewModel(
         )
     }
 
-    private fun roomConflictMessage(reservation: ReservationDto): String =
+    private fun roomConflictMessage(reservation: Reservation): String =
         "La habitación ${reservation.room} ya tiene una reserva (${reservation.dateEnter} - ${reservation.dateExit}) que se cruza con las fechas seleccionadas."
 
     private fun loadReservation(id: Long) {
@@ -239,9 +239,9 @@ class RegistrationViewModel(
     }
 
     data class CatalogState(
-        val countries: List<CountryDto> = emptyList(),
-        val regions: List<RegionDto> = emptyList(),
-        val travelReasons: List<TravelReasonDto> = emptyList(),
-        val typeRooms: List<TypeRoomDto> = emptyList()
+        val countries: List<Country> = emptyList(),
+        val regions: List<Region> = emptyList(),
+        val travelReasons: List<TravelReason> = emptyList(),
+        val typeRooms: List<TypeRoom> = emptyList()
     )
 }

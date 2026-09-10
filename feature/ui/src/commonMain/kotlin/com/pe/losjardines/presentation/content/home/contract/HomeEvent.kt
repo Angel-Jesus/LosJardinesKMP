@@ -1,7 +1,7 @@
 package com.pe.losjardines.presentation.content.home.contract
 
 import com.pe.losjardines.base.ui.BaseEvent
-import com.pe.losjardines.usecases.model.FilterValues
+import com.pe.losjardines.domain.model.FilterValues
 
 sealed interface HomeEvent: BaseEvent {
     data object GetSummary: HomeEvent

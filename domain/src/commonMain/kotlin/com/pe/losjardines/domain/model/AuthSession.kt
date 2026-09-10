@@ -1,6 +1,6 @@
-package com.pe.losjardines.usecases.model
+package com.pe.losjardines.domain.model
 
-data class AuthResponseDto(
+data class AuthSession(
     val uid: String,
     val isEmailVerified: Boolean,
     val providerId: String

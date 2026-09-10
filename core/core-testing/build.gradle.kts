@@ -1,22 +1,8 @@
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 plugins {
-    alias(libs.plugins.kotlinMultiplatform)
-    alias(libs.plugins.androidLibrary)
+    id("losjardines.kmp.library")
 }
 
 kotlin {
-
-    androidTarget {
-        @OptIn(ExperimentalKotlinGradlePluginApi::class)
-        compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
-    }
-
-    iosArm64()
-    iosSimulatorArm64()
-    jvm("desktop")
-
     sourceSets {
         commonMain.dependencies {
             // Coroutines
@@ -30,14 +16,4 @@ kotlin {
 
 android {
     namespace = "com.pe.losjardines.core.coreTesting"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
-
-    defaultConfig {
-        minSdk = libs.versions.android.minSdk.get().toInt()
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
 }

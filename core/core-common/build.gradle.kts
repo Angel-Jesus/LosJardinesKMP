@@ -1,33 +1,16 @@
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import java.util.Properties
-
 plugins {
-    alias(libs.plugins.kotlinMultiplatform)
-    alias(libs.plugins.androidLibrary)
-    alias(libs.plugins.kotlinx.serialization)
+    id("losjardines.kmp.library")
 }
 
 kotlin {
-
-    androidTarget {
-        @OptIn(ExperimentalKotlinGradlePluginApi::class)
-        compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
-    }
-
-    listOf(iosX64(), iosArm64(), iosSimulatorArm64()).forEach { target ->
+    // El NetworkChecker de iOS usa SCNetworkReachability
+    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
         target.binaries.all {
             linkerOpts("-framework", "SystemConfiguration")
         }
     }
-    jvm("desktop")
 
     sourceSets {
-        val desktopMain by getting
-
-        androidMain.dependencies {
-
-        }
         commonMain.dependencies {
             implementation(libs.androidx.lifecycle.viewmodel.compose)
             implementation(libs.androidx.lifecycle.runtime.compose)
@@ -36,27 +19,9 @@ kotlin {
             // Date Time
             implementation(libs.kotlinx.datetime)
         }
-
-        iosMain.dependencies {
-
-        }
-
-        desktopMain.dependencies {
-
-        }
     }
 }
 
 android {
     namespace = "com.pe.losjardines.core.coreCommon"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
-
-    defaultConfig {
-        minSdk = libs.versions.android.minSdk.get().toInt()
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
 }

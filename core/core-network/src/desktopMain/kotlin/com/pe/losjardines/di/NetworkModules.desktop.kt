@@ -5,6 +5,6 @@ import com.pe.losjardines.utils.NetworkChecker
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
-actual val networkUtilsModule: Module = module {
+actual val networkCheckerModule: Module = module {
     single<NetworkChecker> { DesktopNetworkChecker() }
 }

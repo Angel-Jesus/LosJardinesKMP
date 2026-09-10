@@ -1,23 +1,9 @@
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 plugins {
-    alias(libs.plugins.kotlinMultiplatform)
-    alias(libs.plugins.androidLibrary)
-    kotlin("plugin.serialization")
+    id("losjardines.kmp.library")
+    alias(libs.plugins.kotlinx.serialization)
 }
 
 kotlin {
-
-    androidTarget {
-        @OptIn(ExperimentalKotlinGradlePluginApi::class)
-        compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
-    }
-
-    iosArm64()
-    iosSimulatorArm64()
-    jvm("desktop")
-
     sourceSets {
         val desktopMain by getting
 
@@ -29,10 +15,10 @@ kotlin {
         commonMain.dependencies {
             // Firebase Auth
             implementation(libs.gitlive.firebase.auth.common)
-            // Coroutines
-            implementation(libs.kotlinx.coroutines.core)
             // Firestore
             implementation(libs.gitlive.firebase.firestore.common)
+            // Coroutines
+            implementation(libs.kotlinx.coroutines.core)
             // Serialization
             implementation(libs.kotlinx.serialization.json)
             // Date Time
@@ -41,10 +27,6 @@ kotlin {
             implementation(libs.koin.core)
             // Core
             implementation(project(":core:core-common"))
-        }
-
-        iosMain.dependencies {
-
         }
 
         desktopMain.dependencies {
@@ -56,14 +38,4 @@ kotlin {
 
 android {
     namespace = "com.pe.losjardines.core.coreNetwork"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
-
-    defaultConfig {
-        minSdk = libs.versions.android.minSdk.get().toInt()
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
 }

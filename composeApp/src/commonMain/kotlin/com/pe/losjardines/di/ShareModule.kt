@@ -11,21 +11,20 @@ val splashScreenModules = module{
     singleOf(::NavigationViewModel)
 }
 
-expect val networkUtilsModule: Module
-
+/**
+ * El modulo de aplicacion solo conoce presentacion, dominio y la fachada de datos.
+ * La infraestructura (Firebase, SQLDelight, NetworkChecker) la aporta [dataModules].
+ */
 private val appModules: List<Module>
-    get() = listOf(
+    get() = buildList {
         // Presentacion
-        splashScreenModules,
-        uiModules,
+        add(splashScreenModules)
+        add(uiModules)
         // Dominio
-        domainModules,
-        // Datos
-        dataModules,
-        firebaseModules,
-        databaseModules,
-        networkUtilsModule,
-    )
+        add(domainModules)
+        // Datos e infraestructura
+        addAll(dataModules)
+    }
 
 fun initKoinModularization(
     config: KoinAppDeclaration? = null

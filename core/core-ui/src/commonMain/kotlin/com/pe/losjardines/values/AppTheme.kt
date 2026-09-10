@@ -1,6 +1,7 @@
 package com.pe.losjardines.values
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -20,10 +21,14 @@ private val AppColorScheme = lightColorScheme(
 @Composable
 fun AppTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = AppColorScheme) {
-        CompositionLocalProvider(
-            LocalAppTypographyCore provides appTypographyCore()
+        Surface(
+            color = MaterialTheme.colorScheme.background
         ) {
-            content()
+            CompositionLocalProvider(
+                LocalAppTypographyCore provides appTypographyCore()
+            ) {
+                content()
+            }
         }
     }
 }

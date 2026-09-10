@@ -3,7 +3,11 @@ package com.pe.losjardines.navigation_content.items
 import losjardineskmp.composeapp.generated.resources.Res
 import losjardineskmp.composeapp.generated.resources.dashboard_default
 import losjardineskmp.composeapp.generated.resources.dashboard_selected
+import losjardineskmp.composeapp.generated.resources.registration_default
+import losjardineskmp.composeapp.generated.resources.registration_selected
 import losjardineskmp.composeapp.generated.resources.reservation_default
+import losjardineskmp.composeapp.generated.resources.reservation_register_default
+import losjardineskmp.composeapp.generated.resources.reservation_register_selected
 import losjardineskmp.composeapp.generated.resources.reservation_selected
 import losjardineskmp.composeapp.generated.resources.room_default
 import losjardineskmp.composeapp.generated.resources.room_selected
@@ -14,8 +18,8 @@ import org.jetbrains.compose.resources.DrawableResource
 sealed class ItemsContentNavScreen(
     val route: String,
     val title: String,
-    val defaultIcon: DrawableResource? = null,
-    val selectedIcon: DrawableResource? = null
+    val defaultIcon: DrawableResource,
+    val selectedIcon: DrawableResource
 ) {
     data object DashboardNavScreen : ItemsContentNavScreen(
         route = "Dashboard",
@@ -38,7 +42,9 @@ sealed class ItemsContentNavScreen(
 
     data object RegistrationNavScreen : ItemsContentNavScreen(
         route = "Registration",
-        title = "Registro"
+        title = "Registro",
+        defaultIcon = Res.drawable.registration_default,
+        selectedIcon = Res.drawable.registration_selected
     ) {
         const val ARG_RESERVATION_ID = "reservationId"
 
@@ -52,7 +58,9 @@ sealed class ItemsContentNavScreen(
 
     data object ReservationRegisterNavScreen : ItemsContentNavScreen(
         route = "ReservationRegister",
-        title = "Registro de reserva"
+        title = "Registro de reserva",
+        defaultIcon = Res.drawable.reservation_register_default,
+        selectedIcon = Res.drawable.reservation_register_selected
     )
 
     data object RoomStatusNavScreen : ItemsContentNavScreen(

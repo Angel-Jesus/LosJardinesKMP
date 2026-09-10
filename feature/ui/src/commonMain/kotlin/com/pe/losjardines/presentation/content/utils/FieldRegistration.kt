@@ -2,7 +2,7 @@ package com.pe.losjardines.presentation.content.utils
 
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.pe.losjardines.usecases.model.FielTypeRegister
+import com.pe.losjardines.domain.model.FielTypeRegister
 
 enum class FieldRegistration(val displayName: String, val dimensionWidth: Dp) {
     FULL_NAME("Nombres y Apellidos", 200.dp),

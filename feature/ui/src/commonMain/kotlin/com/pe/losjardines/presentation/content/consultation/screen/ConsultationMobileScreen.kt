@@ -73,7 +73,7 @@ import com.pe.losjardines.presentation.content.utils.DocumentType
 import com.pe.losjardines.presentation.content.utils.FieldFilter
 import com.pe.losjardines.presentation.content.utils.FieldRegistration
 import com.pe.losjardines.presentation.content.utils.Sex
-import com.pe.losjardines.usecases.model.RegistrationDto
+import com.pe.losjardines.domain.model.Registration
 import com.pe.losjardines.utils.companions.EMPTY
 import com.pe.losjardines.utils.constance.MonthFilter
 import com.pe.losjardines.values.AppTheme
@@ -104,7 +104,6 @@ fun ConsultationMobileScreen(
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME){
         viewModel.onEvent(ConsultationEvent.ClearFilter)
-        viewModel.onEvent(ConsultationEvent.GetClientsRegister())
     }
 
     if(uiState.loading){
@@ -145,7 +144,7 @@ private fun ConsultationContent(
     val sharedScrollState = rememberScrollState()
     var isExpanded by remember { mutableStateOf(false) }
     var updateFieldParams by remember { mutableStateOf(UpdateFieldParams()) }
-    var deleteParams by remember { mutableStateOf(Triple(false, 0L, String.EMPTY)) }
+    var clientToDelete by remember { mutableStateOf<Registration?>(null) }
 
     val rotationState by animateFloatAsState(
         targetValue = if (isExpanded) 180f else 0f,
@@ -153,7 +152,7 @@ private fun ConsultationContent(
         label = "rotation"
     )
 
-    if(deleteParams.first){
+    clientToDelete?.let { client ->
         ResultActionDialog(
             modifier = Modifier,
             title = "Eliminar registro",
@@ -161,14 +160,14 @@ private fun ConsultationContent(
             primaryButtonText = "Eliminar",
             secondaryButtonText = "Cancelar",
             onPrimaryClick = {
-                dispatcherEvent(ConsultationEvent.DeleteClientInformation(deleteParams.second, deleteParams.third))
-                deleteParams = Triple(false, 0L, String.EMPTY)
+                dispatcherEvent(ConsultationEvent.DeleteClientInformation(client))
+                clientToDelete = null
             },
             onSecondaryClick = {
-                deleteParams = Triple(false, 0L, String.EMPTY)
+                clientToDelete = null
             },
             onDismiss = {
-                deleteParams = Triple(false, 0L, String.EMPTY)
+                clientToDelete = null
             }
         )
     }
@@ -234,7 +233,7 @@ private fun ConsultationContent(
         tableSection(
             columns = columns,
             rows = uiState.clientsRegister,
-            rowKey = { it.id ?: 0L },
+            rowKey = { it.remoteId },
             scrollState = sharedScrollState,
             actionWidth = ACTION_COLUMN_WIDTH,
             onUpdateClick = { updateFieldParams = it },
@@ -252,7 +251,7 @@ private fun ConsultationContent(
                         .size(24.dp)
                         .clip(CircleShape)
                         .clickable(
-                            onClick = { deleteParams = Triple(true, client.id ?: 0L, client.idFirebase) }
+                            onClick = { clientToDelete = client }
                         ),
                     imageVector = Icons.Default.DeleteOutline,
                     contentDescription = null,
@@ -265,61 +264,61 @@ private fun ConsultationContent(
 
 private fun registrationColumns(
     catalog: ConsultationViewModel.CatalogState
-): List<TableColumn<RegistrationDto>> = listOf(
+): List<TableColumn<Registration>> = listOf(
     registrationColumn(
         field = FieldRegistration.ROOM,
         value = { it.room },
         update = {
-            updateFieldParamsOf(FieldRegistration.ROOM, it.id ?: 0L, it.collection, it.idFirebase, it.room, TypeField.NUMBER)
+            updateFieldParamsOf(FieldRegistration.ROOM, it.id ?: 0L, it.collection, it.remoteId, it.room, TypeField.NUMBER)
         }
     ),
     registrationColumn(
         field = FieldRegistration.FULL_NAME,
         value = { it.name },
         update = {
-            updateFieldParamsOf(FieldRegistration.FULL_NAME, it.id ?: 0L, it.collection, it.idFirebase, it.name, TypeField.TEXT_SPECIAL)
+            updateFieldParamsOf(FieldRegistration.FULL_NAME, it.id ?: 0L, it.collection, it.remoteId, it.name, TypeField.TEXT_SPECIAL)
         }
     ),
     registrationColumn(
         field = FieldRegistration.SEX,
         value = { Sex.getAbbreviations(it.sex) },
         update = {
-            updateFieldParamsOf(FieldRegistration.SEX, it.id ?: 0L, it.collection, it.idFirebase, it.sex, TypeField.DROP_DOWN, Sex.options)
+            updateFieldParamsOf(FieldRegistration.SEX, it.id ?: 0L, it.collection, it.remoteId, it.sex, TypeField.DROP_DOWN, Sex.options)
         }
     ),
     registrationColumn(
         field = FieldRegistration.CHECK_IN_DATE,
         value = { it.dateEnter },
         update = {
-            updateFieldParamsOf(FieldRegistration.CHECK_IN_DATE, it.id ?: 0L, it.collection, it.idFirebase, it.dateEnter, TypeField.DATE_PICKER)
+            updateFieldParamsOf(FieldRegistration.CHECK_IN_DATE, it.id ?: 0L, it.collection, it.remoteId, it.dateEnter, TypeField.DATE_PICKER)
         }
     ),
     registrationColumn(
         field = FieldRegistration.CHECK_OUT_DATE,
         value = { it.dateExit },
         update = {
-            updateFieldParamsOf(FieldRegistration.CHECK_OUT_DATE, it.id ?: 0L, it.collection, it.idFirebase, it.dateExit, TypeField.DATE_PICKER)
+            updateFieldParamsOf(FieldRegistration.CHECK_OUT_DATE, it.id ?: 0L, it.collection, it.remoteId, it.dateExit, TypeField.DATE_PICKER)
         }
     ),
     registrationColumn(
         field = FieldRegistration.DOCUMENT_TYPE,
         value = { it.typeDocument },
         update = {
-            updateFieldParamsOf(FieldRegistration.DOCUMENT_TYPE, it.id ?: 0L, it.collection, it.idFirebase, it.typeDocument, TypeField.DROP_DOWN, DocumentType.options)
+            updateFieldParamsOf(FieldRegistration.DOCUMENT_TYPE, it.id ?: 0L, it.collection, it.remoteId, it.typeDocument, TypeField.DROP_DOWN, DocumentType.options)
         }
     ),
     registrationColumn(
         field = FieldRegistration.DOCUMENT_NUMBER,
         value = { it.numberDocument },
         update = {
-            updateFieldParamsOf(FieldRegistration.DOCUMENT_NUMBER, it.id ?: 0L, it.collection, it.idFirebase, it.numberDocument, TypeField.DOCUMENT)
+            updateFieldParamsOf(FieldRegistration.DOCUMENT_NUMBER, it.id ?: 0L, it.collection, it.remoteId, it.numberDocument, TypeField.DOCUMENT)
         }
     ),
     registrationColumn(
         field = FieldRegistration.COUNTRY_OF_RESIDENCE,
         value = { it.country },
         update = {
-            updateFieldParamsOf(FieldRegistration.COUNTRY_OF_RESIDENCE, it.id ?: 0L, it.collection, it.idFirebase, it.country, TypeField.DROP_DOWN, catalog.countries.map { country -> country.name })
+            updateFieldParamsOf(FieldRegistration.COUNTRY_OF_RESIDENCE, it.id ?: 0L, it.collection, it.remoteId, it.country, TypeField.DROP_DOWN, catalog.countries.map { country -> country.name })
         }
     ),
     registrationColumn(
@@ -327,28 +326,28 @@ private fun registrationColumns(
         value = { it.region },
         enabled = { it.region.isNotEmpty() },
         update = {
-            updateFieldParamsOf(FieldRegistration.REGION_OF_RESIDENCE, it.id ?: 0L, it.collection, it.idFirebase, it.region, TypeField.DROP_DOWN, catalog.regions.map { region -> region.name })
+            updateFieldParamsOf(FieldRegistration.REGION_OF_RESIDENCE, it.id ?: 0L, it.collection, it.remoteId, it.region, TypeField.DROP_DOWN, catalog.regions.map { region -> region.name })
         }
     ),
     registrationColumn(
         field = FieldRegistration.TRAVEL_REASON,
         value = { it.reasonTravel },
         update = {
-            updateFieldParamsOf(FieldRegistration.TRAVEL_REASON, it.id ?: 0L, it.collection, it.idFirebase, it.reasonTravel, TypeField.DROP_DOWN, catalog.travelReasons.map { reason -> reason.description })
+            updateFieldParamsOf(FieldRegistration.TRAVEL_REASON, it.id ?: 0L, it.collection, it.remoteId, it.reasonTravel, TypeField.DROP_DOWN, catalog.travelReasons.map { reason -> reason.description })
         }
     ),
     registrationColumn(
         field = FieldRegistration.RATE,
         value = { "S/ ${it.fee}" },
         update = {
-            updateFieldParamsOf(FieldRegistration.RATE, it.id ?: 0L, it.collection, it.idFirebase, it.fee, TypeField.NUMBER)
+            updateFieldParamsOf(FieldRegistration.RATE, it.id ?: 0L, it.collection, it.remoteId, it.fee, TypeField.NUMBER)
         }
     ),
     registrationColumn(
         field = FieldRegistration.OBSERVATION,
         value = { it.observation },
         update = {
-            updateFieldParamsOf(FieldRegistration.OBSERVATION, it.id ?: 0L, it.collection, it.idFirebase, it.observation, TypeField.TEXT)
+            updateFieldParamsOf(FieldRegistration.OBSERVATION, it.id ?: 0L, it.collection, it.remoteId, it.observation, TypeField.TEXT)
         }
     )
 )

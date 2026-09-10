@@ -1,19 +1,13 @@
 package com.pe.losjardines.usecases.catalog
 
-import com.pe.losjardines.base.either.Either
-import com.pe.losjardines.base.error.toException
-import com.pe.losjardines.repository.DatabaseRepository
-import com.pe.losjardines.usecases.model.CountryDto
+import com.pe.losjardines.base.extensions.getOrThrow
+import com.pe.losjardines.domain.model.Country
+import com.pe.losjardines.domain.repository.CatalogRepository
 import kotlin.coroutines.cancellation.CancellationException
 
 class GetCountriesUseCase(
-    private val databaseRepository: DatabaseRepository
+    private val catalogRepository: CatalogRepository
 ){
     @Throws(Exception::class, CancellationException::class)
-    suspend fun run(): List<CountryDto> {
-        return when(val result = databaseRepository.getCountries()){
-            is Either.Success -> result.data
-            is Either.Error -> throw result.error.toException()
-        }
-    }
+    suspend fun run(): List<Country> = catalogRepository.getCountries().getOrThrow()
 }

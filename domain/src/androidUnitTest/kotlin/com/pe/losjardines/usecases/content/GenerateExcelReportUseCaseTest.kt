@@ -1,10 +1,9 @@
 package com.pe.losjardines.usecases.content
 
-import com.pe.losjardines.testing.FakeDatabaseRepository
+import com.pe.losjardines.testing.FakeClientRepository
 import com.pe.losjardines.testing.FakeExcelGenerator
-import com.pe.losjardines.testing.FakeFirestoreRepository
-import com.pe.losjardines.usecases.model.FilterValues
-import com.pe.losjardines.usecases.model.RegistrationDto
+import com.pe.losjardines.domain.model.FilterValues
+import com.pe.losjardines.domain.model.Registration
 import com.pe.losjardines.utils.constance.MonthFilter
 import com.pe.losjardines.utils.files.PlatformFile
 import com.pe.losjardines.utils.files.PlatformInputStream
@@ -31,7 +30,7 @@ class GenerateExcelReportUseCaseTest {
      *  - llegadas (1 + acompañantes): 2 + 1 + 3 = 6
      *  - pernoctaciones: 2 + 1 + 1 = 4
      */
-    private fun previousMonthRegistrations(): List<RegistrationDto> = listOf(
+    private fun previousMonthRegistrations(): List<Registration> = listOf(
         registration(day = 1, exitDay = 3, country = "Perú", region = "Lima", companions = listOf("c1")),       // 2 llegadas, 2 noches
         registration(day = 15, exitDay = 16, country = "Perú", region = "Cusco", companions = emptyList()),     // 1 llegada, 1 noche
         registration(day = lastDay, exitDay = lastDay, country = "Chile", region = "", companions = listOf("x", "y")) // 3 llegadas, 1 noche
@@ -43,7 +42,7 @@ class GenerateExcelReportUseCaseTest {
         country: String,
         region: String,
         companions: List<String>
-    ) = RegistrationDto(
+    ) = Registration(
         collection = "registrations",
         country = country,
         dateEnter = "$day/$month/$year",
@@ -63,10 +62,10 @@ class GenerateExcelReportUseCaseTest {
     @Test
     fun `genera el reporte del mes anterior consultando del dia 1 al ultimo dia`() = runBlocking {
         val registrations = previousMonthRegistrations()
-        val fakeDb = FakeDatabaseRepository(registrations)
+        val fakeClients = FakeClientRepository(registrations)
         val fakeExcel = FakeExcelGenerator()
 
-        val getClients = GetClientsRegisterUseCase(FakeFirestoreRepository(), fakeDb)
+        val getClients = GetClientsRegisterUseCase(fakeClients)
         val useCase = GenerateExcelReportUseCase(getClients, fakeExcel)
 
         val filter = FilterValues(
@@ -88,9 +87,9 @@ class GenerateExcelReportUseCaseTest {
         assertEquals(params.outputFile.path, output.path)
 
         // 2. El repositorio se consultó con el rango del mes anterior: día 1 → último día.
-        println("✓ Rango consultado: init=${fakeDb.lastDateInit} (día 1), last=${fakeDb.lastDateLast} (día $lastDay)")
-        assertEquals(getDateToEpochMillis(1, month, year), fakeDb.lastDateInit)
-        assertEquals(getDateToEpochMillis(lastDay, month, year), fakeDb.lastDateLast)
+        println("✓ Rango consultado: init=${fakeClients.lastDateInit} (día 1), last=${fakeClients.lastDateLast} (día $lastDay)")
+        assertEquals(getDateToEpochMillis(1, month, year), fakeClients.lastDateInit)
+        assertEquals(getDateToEpochMillis(lastDay, month, year), fakeClients.lastDateLast)
 
         // 3. Todos los registros mock caen dentro del mes anterior.
         val allInMonth = registrations.all { it.dateEnter.month() == month && it.dateEnter.yearPart() == year }

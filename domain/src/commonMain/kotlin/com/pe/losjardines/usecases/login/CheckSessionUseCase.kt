@@ -1,11 +1,9 @@
 package com.pe.losjardines.usecases.login
 
-import com.pe.losjardines.repository.AuthRepository
+import com.pe.losjardines.domain.repository.AuthRepository
 
 class CheckSessionUseCase(
-    private val firebaseAuth: AuthRepository
+    private val authRepository: AuthRepository
 ) {
-    fun invoke(): Boolean {
-        return firebaseAuth.isLoggedIn()
-    }
+    fun invoke(): Boolean = authRepository.isLoggedIn()
 }

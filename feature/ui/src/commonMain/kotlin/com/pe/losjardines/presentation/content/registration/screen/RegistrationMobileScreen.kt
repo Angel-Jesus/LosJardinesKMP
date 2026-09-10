@@ -65,7 +65,7 @@ import org.koin.core.annotation.KoinExperimentalAPI
 @Composable
 fun RegistrationMobileScreen(
     title: String,
-    reservationId: Long? = null,
+    reservationRemoteId: String? = null,
     onBack: () -> Unit = {},
     onCompleted: () -> Unit = {},
     viewModel: RegistrationViewModel = koinViewModel(),
@@ -111,7 +111,8 @@ fun RegistrationMobileScreen(
 
     LaunchedEffect(true){
         viewModel.onEvent(RegistrationEvent.GetCatalogInformation)
-        reservationId?.let { viewModel.onEvent(RegistrationEvent.LoadReservation(it)) }
+        reservationRemoteId?.takeIf { it.isNotEmpty() }
+            ?.let { viewModel.onEvent(RegistrationEvent.LoadReservation(it)) }
 
         viewModel.effect.collectLatest { effect ->
             isLoading = false

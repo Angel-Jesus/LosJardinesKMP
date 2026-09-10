@@ -1,7 +1,7 @@
 package com.pe.losjardines.presentation.content.consultation.contract
 
 import com.pe.losjardines.base.ui.BaseUiState
-import com.pe.losjardines.usecases.model.RegistrationDto
+import com.pe.losjardines.domain.model.Registration
 import com.pe.losjardines.utils.constance.MonthFilter
 
 data class ConsultationState(
@@ -10,6 +10,6 @@ data class ConsultationState(
     val monthFilter: String = MonthFilter.NONE.displayName,
     val yearFilter: String = "",
     val searchDni: String = "",
-    val clientsRegister: List<RegistrationDto> = emptyList(),
+    val clientsRegister: List<Registration> = emptyList(),
     val errorMessage: String? = null
 ): BaseUiState

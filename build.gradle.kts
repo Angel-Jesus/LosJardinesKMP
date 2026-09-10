@@ -8,7 +8,7 @@ plugins {
     alias(libs.plugins.kotlinMultiplatform) apply false
     alias(libs.plugins.kotlinAndroid) apply false
     alias(libs.plugins.nativeCocoapods) apply false
-
-    kotlin("plugin.serialization") version libs.versions.kotlin
+    alias(libs.plugins.kotlinx.serialization) apply false
+    alias(libs.plugins.sqldelight) apply false
     alias(libs.plugins.google.services) apply false
 }

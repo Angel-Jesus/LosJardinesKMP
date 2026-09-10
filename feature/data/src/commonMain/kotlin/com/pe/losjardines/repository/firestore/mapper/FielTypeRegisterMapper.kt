@@ -1,7 +1,7 @@
 package com.pe.losjardines.repository.firestore.mapper
 
 import com.pe.losjardines.firebase.firestore.FirestoreConstance
-import com.pe.losjardines.usecases.model.FielTypeRegister
+import com.pe.losjardines.domain.model.FielTypeRegister
 
 fun FielTypeRegister.toFirestoreField(): String = when (this) {
     FielTypeRegister.FULL_NAME -> FirestoreConstance.NAME_FIELD

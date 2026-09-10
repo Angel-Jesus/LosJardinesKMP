@@ -2,17 +2,17 @@ package com.pe.losjardines.repository.db.mapper
 
 import com.pe.losjardines.model.ReservationDb
 import com.pe.losjardines.model.TrashDb
-import com.pe.losjardines.usecases.model.ReservationDto
-import com.pe.losjardines.usecases.model.ReservationStatus
+import com.pe.losjardines.domain.model.Reservation
+import com.pe.losjardines.domain.model.ReservationStatus
 import com.pe.losjardines.utils.dateToEpochMillis
 import com.pe.losjardines.utils.toLocalDate
 import com.pe.losjardines.utils.toSmartString
-import compelosjardinescache.Reservation
+import compelosjardinescache.Reservation as ReservationEntity
 
-fun ReservationDto.toData(state: String): ReservationDb = ReservationDb(
+fun Reservation.toData(state: String): ReservationDb = ReservationDb(
     id = this.id,
     collection = this.collection,
-    idFirebase = this.idFirebase,
+    idFirebase = this.remoteId,
     country = this.country,
     dateEnter = this.dateEnter.dateToEpochMillis(),
     dateExit = this.dateExit.dateToEpochMillis(),
@@ -30,10 +30,10 @@ fun ReservationDto.toData(state: String): ReservationDb = ReservationDb(
     attentionState = this.attentionState
 )
 
-fun ReservationDto.toTrashData(dateDeleted: Long, state: String): TrashDb = TrashDb(
+fun Reservation.toTrashData(dateDeleted: Long, state: String): TrashDb = TrashDb(
     id = this.id,
     collection = this.collection,
-    idFirebase = this.idFirebase,
+    idFirebase = this.remoteId,
     country = this.country,
     dateEnter = this.dateEnter.dateToEpochMillis(),
     dateExit = this.dateExit.dateToEpochMillis(),
@@ -52,10 +52,10 @@ fun ReservationDto.toTrashData(dateDeleted: Long, state: String): TrashDb = Tras
     state = state
 )
 
-fun Reservation.toDomain(): ReservationDto = ReservationDto(
+fun ReservationEntity.toDomain(): Reservation = Reservation(
     id = this.id,
     collection = this.collection,
-    idFirebase = this.idFirebase,
+    remoteId = this.idFirebase,
     country = this.country.orEmpty(),
     dateEnter = this.dateEnter.toLocalDate(),
     dateExit = this.dateExit.toLocalDate(),

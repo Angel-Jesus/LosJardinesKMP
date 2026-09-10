@@ -3,12 +3,12 @@ package com.pe.losjardines.repository.firestore.mapper
 import com.pe.losjardines.firebase.firestore.FirestoreConstance.RESERVATION_COLLECTION
 import com.pe.losjardines.firebase.firestore.model.ReservationNetwork
 import com.pe.losjardines.firebase.firestore.model.TrashNetwork
-import com.pe.losjardines.usecases.model.ReservationDto
+import com.pe.losjardines.domain.model.Reservation
 import com.pe.losjardines.utils.dateToEpochMillis
 import com.pe.losjardines.utils.toLocalDate
 
-fun ReservationDto.toData(): ReservationNetwork = ReservationNetwork(
-    id = this.idFirebase,
+fun Reservation.toData(): ReservationNetwork = ReservationNetwork(
+    id = this.remoteId,
     country = this.country,
     dateEnter = this.dateEnter.dateToEpochMillis() ?: 0L,
     dateExit = this.dateExit.dateToEpochMillis() ?: 0L,
@@ -25,9 +25,9 @@ fun ReservationDto.toData(): ReservationNetwork = ReservationNetwork(
     companions = this.companions
 )
 
-fun ReservationNetwork.toDomain(): ReservationDto = ReservationDto(
+fun ReservationNetwork.toDomain(): Reservation = Reservation(
     collection = RESERVATION_COLLECTION,
-    idFirebase = this.id,
+    remoteId = this.id,
     country = this.country,
     dateEnter = this.dateEnter.toLocalDate(),
     dateExit = this.dateExit.toLocalDate(),
@@ -44,8 +44,8 @@ fun ReservationNetwork.toDomain(): ReservationDto = ReservationDto(
     companions = this.companions
 )
 
-fun ReservationDto.toTrashData(dateDeleted: Long): TrashNetwork = TrashNetwork(
-    id = this.idFirebase,
+fun Reservation.toTrashData(dateDeleted: Long): TrashNetwork = TrashNetwork(
+    id = this.remoteId,
     country = this.country,
     dateEnter = this.dateEnter.dateToEpochMillis() ?: 0L,
     dateExit = this.dateExit.dateToEpochMillis() ?: 0L,

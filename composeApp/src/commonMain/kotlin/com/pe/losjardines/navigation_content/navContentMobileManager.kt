@@ -32,13 +32,12 @@ fun NavGraphBuilder.navContentMobileManager(
             }
         )
     ){ backStackEntry ->
-        val reservationId = backStackEntry.arguments
+        val reservationRemoteId = backStackEntry.arguments
             ?.getString(ItemsContentNavScreen.RegistrationNavScreen.ARG_RESERVATION_ID)
-            ?.toLongOrNull()
 
         RegistrationMobileScreen(
             title = ItemsContentNavScreen.RegistrationNavScreen.title,
-            reservationId = reservationId,
+            reservationRemoteId = reservationRemoteId,
             onBack = { navController.popBackStack() },
             onCompleted = {
                 navController.navigate(
@@ -93,7 +92,7 @@ fun NavGraphBuilder.navContentMobileManager(
                             onLogout = onLogout,
                             onCheckIn = { reservation ->
                                 navController.navigate(
-                                    ItemsContentNavScreen.RegistrationNavScreen.createRoute(reservation.id)
+                                    ItemsContentNavScreen.RegistrationNavScreen.createRoute(reservation.remoteId)
                                 ) {
                                     launchSingleTop = true
                                 }
@@ -110,7 +109,7 @@ fun NavGraphBuilder.navContentMobileManager(
                             title = ItemsContentNavScreen.ReservationNavScreen.title,
                             onCheckIn = { reservation ->
                                 navController.navigate(
-                                    ItemsContentNavScreen.RegistrationNavScreen.createRoute(reservation.id)
+                                    ItemsContentNavScreen.RegistrationNavScreen.createRoute(reservation.remoteId)
                                 ) {
                                     launchSingleTop = true
                                 }

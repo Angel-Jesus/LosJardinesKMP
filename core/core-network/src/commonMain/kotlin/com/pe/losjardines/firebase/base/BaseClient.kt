@@ -25,7 +25,7 @@ abstract class BaseClient(
             val firebaseAuthType = FirebaseAuthErrorType.fromFirebaseAuthException(e)
             Either.Error(Failure.FirebaseAuthFailure(messageError = firebaseAuthType.getMessage()))
         } catch (e: CancellationException) {
-            Either.Error(Failure.UnknownFailure(messageError = e.message))
+            throw e
         }
         catch (e: Exception) {
             Either.Error(Failure.UnknownFailure(messageError = e.message))
@@ -41,7 +41,7 @@ abstract class BaseClient(
             val firestoreType = FirestoreErrorType.fromFirestoreException(e)
             Either.Error(Failure.FirestoreFailure(messageError = firestoreType.getMessage()))
         } catch (e: CancellationException) {
-            Either.Error(Failure.UnknownFailure(messageError = e.message))
+            throw e
         }
         catch (e: Exception) {
             Either.Error(Failure.UnknownFailure(messageError = e.message))

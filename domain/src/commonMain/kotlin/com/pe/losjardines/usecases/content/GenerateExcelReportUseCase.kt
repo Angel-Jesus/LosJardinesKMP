@@ -4,8 +4,8 @@ import com.pe.losjardines.base.either.Either
 import com.pe.losjardines.base.error.toException
 import com.pe.losjardines.report.ExcelCellUpdate
 import com.pe.losjardines.report.ExcelGenerator
-import com.pe.losjardines.usecases.model.FilterValues
-import com.pe.losjardines.usecases.model.RegistrationDto
+import com.pe.losjardines.domain.model.FilterValues
+import com.pe.losjardines.domain.model.Registration
 import com.pe.losjardines.utils.calculateNights
 import com.pe.losjardines.utils.constance.MonthFilter
 import com.pe.losjardines.utils.files.PlatformFile
@@ -60,7 +60,7 @@ class GenerateExcelReportUseCase(
 
     private fun getChapterII(
         chapterII: List<AccommodationExcelMap>,
-        registrations: List<RegistrationDto>
+        registrations: List<Registration>
     ): List<ExcelCellUpdate> {
         val updates = mutableListOf<ExcelCellUpdate>()
 
@@ -87,7 +87,7 @@ class GenerateExcelReportUseCase(
 
     private fun getChapterIII(
         chapterIII: List<DailyArrivalExcelMap>,
-        registrations: List<RegistrationDto>
+        registrations: List<Registration>
     ): List<ExcelCellUpdate> {
         val updates = mutableListOf<ExcelCellUpdate>()
 
@@ -108,7 +108,7 @@ class GenerateExcelReportUseCase(
 
     private fun getChapterIV(
         chapterIV: ResidenceExcelMap,
-        registrations: List<RegistrationDto>
+        registrations: List<Registration>
     ): List<ExcelCellUpdate> {
         val updates = mutableListOf<ExcelCellUpdate>()
 
@@ -175,7 +175,7 @@ class GenerateExcelReportUseCase(
 
     private fun getChapterV(
         chapterV: List<TravelReasonExcelMap>,
-        registrations: List<RegistrationDto>
+        registrations: List<Registration>
     ): List<ExcelCellUpdate> {
         val updates = mutableListOf<ExcelCellUpdate>()
 

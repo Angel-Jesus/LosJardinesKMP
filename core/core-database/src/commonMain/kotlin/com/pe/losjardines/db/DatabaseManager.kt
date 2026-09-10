@@ -122,6 +122,9 @@ class DatabaseManager(
 
     fun getReservationById(id: Long) = database.databaseQueries.getReservationById(id).executeAsOneOrNull()
 
+    fun getReservationByRemoteId(remoteId: String) =
+        database.databaseQueries.getReservationByRemoteId(remoteId).executeAsOneOrNull()
+
     fun updateReservationAttentionState(id: Long, attentionState: String, state: String) =
         database.databaseQueries.updateReservationAttentionState(attentionState = attentionState, state = state, id = id)
 

@@ -1,17 +1,15 @@
 package com.pe.losjardines.firebase.auth
 
-import dev.gitlive.firebase.auth.AuthResult
+import com.pe.losjardines.firebase.auth.model.AuthResponse
+import com.pe.losjardines.firebase.auth.model.toAuthResponse
 import dev.gitlive.firebase.auth.FirebaseAuth
-import dev.gitlive.firebase.auth.FirebaseUser
 
-class LoginService(val firebaseAuth: FirebaseAuth) {
+class LoginService(private val firebaseAuth: FirebaseAuth) {
 
-    suspend fun login(email: String, password: String): AuthResult{
-        return firebaseAuth.signInWithEmailAndPassword(email, password)
-    }
+    fun isLoggedIn(): Boolean = firebaseAuth.currentUser != null
+
+    suspend fun login(email: String, password: String): AuthResponse =
+        firebaseAuth.signInWithEmailAndPassword(email, password).toAuthResponse()
 
     suspend fun logout() = firebaseAuth.signOut()
-
-    fun currentUser(): FirebaseUser? = firebaseAuth.currentUser
-
 }

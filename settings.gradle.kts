@@ -2,6 +2,9 @@ rootProject.name = "LosJardinesKMP"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
+    // Plugins de convencion: centralizan targets, jvmTarget y config de Android
+    includeBuild("build-logic")
+
     repositories {
         google()
         mavenCentral()

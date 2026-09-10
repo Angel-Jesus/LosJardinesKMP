@@ -1,17 +1,15 @@
 package com.pe.losjardines.usecases.content
 
-import com.pe.losjardines.base.either.Either
-import com.pe.losjardines.base.error.toException
-import com.pe.losjardines.repository.FirestoreRepository
-import com.pe.losjardines.usecases.model.RoomDto
+import com.pe.losjardines.base.extensions.getOrThrow
+import com.pe.losjardines.domain.model.Room
+import com.pe.losjardines.domain.repository.RoomRepository
 import kotlin.coroutines.cancellation.CancellationException
 
 class UpdateStateRoomUseCase(
-    val firestoreRepository: FirestoreRepository
+    private val roomRepository: RoomRepository
 ) {
     @Throws(Exception::class, CancellationException::class)
-    suspend fun run(room: RoomDto) {
-        val result = firestoreRepository.updateRoomState(room)
-        if (result is Either.Error) throw result.error.toException()
+    suspend fun run(room: Room) {
+        roomRepository.updateState(room).getOrThrow()
     }
 }

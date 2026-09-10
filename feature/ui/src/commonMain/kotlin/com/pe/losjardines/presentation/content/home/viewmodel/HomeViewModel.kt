@@ -10,8 +10,8 @@ import com.pe.losjardines.usecases.content.GetReservationsUseCase
 import com.pe.losjardines.usecases.content.GetRoomStateUseCase
 import com.pe.losjardines.usecases.content.UpdateRegisterByCloudUseCase
 import com.pe.losjardines.usecases.content.UpdateReservationByCloudUseCase
-import com.pe.losjardines.usecases.model.FilterValues
-import com.pe.losjardines.usecases.model.ReservationStatus
+import com.pe.losjardines.domain.model.FilterValues
+import com.pe.losjardines.domain.model.ReservationStatus
 import com.pe.losjardines.utils.DateParams
 import com.pe.losjardines.utils.constance.MonthFilter
 import com.pe.losjardines.utils.formatedWithZero

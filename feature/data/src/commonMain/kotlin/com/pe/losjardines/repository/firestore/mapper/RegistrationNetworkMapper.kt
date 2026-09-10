@@ -2,12 +2,12 @@ package com.pe.losjardines.repository.firestore.mapper
 
 import com.pe.losjardines.firebase.firestore.model.RegistrationNetwork
 import com.pe.losjardines.firebase.firestore.model.TrashNetwork
-import com.pe.losjardines.usecases.model.RegistrationDto
+import com.pe.losjardines.domain.model.Registration
 import com.pe.losjardines.utils.dateToEpochMillis
 import com.pe.losjardines.utils.toLocalDate
 
-fun RegistrationDto.toData(): RegistrationNetwork = RegistrationNetwork(
-    id = this.idFirebase,
+fun Registration.toData(): RegistrationNetwork = RegistrationNetwork(
+    id = this.remoteId,
     country = this.country,
     dateEnter = this.dateEnter.dateToEpochMillis() ?: 0L,
     dateExit = this.dateExit.dateToEpochMillis() ?: 0L,
@@ -24,9 +24,9 @@ fun RegistrationDto.toData(): RegistrationNetwork = RegistrationNetwork(
     companions = this.companions
 )
 
-fun RegistrationNetwork.toDomain(collection: String): RegistrationDto = RegistrationDto(
+fun RegistrationNetwork.toDomain(collection: String): Registration = Registration(
     collection = collection,
-    idFirebase = this.id,
+    remoteId = this.id,
     country = this.country,
     dateEnter = this.dateEnter.toLocalDate(),
     dateExit = this.dateExit.toLocalDate(),
@@ -43,8 +43,8 @@ fun RegistrationNetwork.toDomain(collection: String): RegistrationDto = Registra
     companions = this.companions
 )
 
-fun RegistrationDto.toTrashData(dateDeleted: Long): TrashNetwork = TrashNetwork(
-    id = this.idFirebase,
+fun Registration.toTrashData(dateDeleted: Long): TrashNetwork = TrashNetwork(
+    id = this.remoteId,
     country = this.country,
     dateEnter = this.dateEnter.dateToEpochMillis() ?: 0L,
     dateExit = this.dateExit.dateToEpochMillis() ?: 0L,

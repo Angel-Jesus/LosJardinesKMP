@@ -1,10 +1,9 @@
 package com.pe.losjardines.repository.report
 
-import com.pe.losjardines.testing.FakeDatabaseRepository
-import com.pe.losjardines.testing.FakeFirestoreRepository
+import com.pe.losjardines.testing.FakeClientRepository
 import com.pe.losjardines.usecases.content.GenerateExcelReportUseCase
 import com.pe.losjardines.usecases.content.GetClientsRegisterUseCase
-import com.pe.losjardines.usecases.model.FilterValues
+import com.pe.losjardines.domain.model.FilterValues
 import com.pe.losjardines.utils.constance.MonthFilter
 import com.pe.losjardines.utils.files.PlatformFile
 import com.pe.losjardines.utils.files.PlatformInputStream
@@ -45,8 +44,7 @@ class GenerateExcelReportFileValidationTest {
 
         val useCase = GenerateExcelReportUseCase(
             getClientsRegisterUseCase = GetClientsRegisterUseCase(
-                firestoreRepository = FakeFirestoreRepository(),
-                databaseRepository = FakeDatabaseRepository(mock.registrations)
+                clientRepository = FakeClientRepository(mock.registrations)
             ),
             excelEditor = ExcelEditor() // implementación real (Apache POI)
         )

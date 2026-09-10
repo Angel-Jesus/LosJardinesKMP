@@ -1,6 +1,6 @@
 package com.pe.losjardines.repository.report
 
-import com.pe.losjardines.usecases.model.RegistrationDto
+import com.pe.losjardines.domain.model.Registration
 import com.pe.losjardines.utils.files.model.ForeignCountry
 import com.pe.losjardines.utils.files.model.GuestCategory
 import com.pe.losjardines.utils.files.model.PeruRegion
@@ -63,7 +63,7 @@ object ReportMockData {
     data class RoomMetrics(val arrivals: Int, val occupiedRooms: Int, val overnights: Int)
 
     data class Result(
-        val registrations: List<RegistrationDto>,
+        val registrations: List<Registration>,
         // Cap IV
         val foreignValue: Map<ForeignCountry, Int>,
         val peruValue: Map<PeruRegion, Int>,
@@ -80,7 +80,7 @@ object ReportMockData {
     )
 
     fun fullCoverage(year: Int, month: Int, lastDay: Int): Result {
-        val registrations = mutableListOf<RegistrationDto>()
+        val registrations = mutableListOf<Registration>()
         val foreignValue = LinkedHashMap<ForeignCountry, Int>()
         val peruValue = LinkedHashMap<PeruRegion, Int>()
 
@@ -104,7 +104,7 @@ object ReportMockData {
             val enter = LocalDate.of(year, month, day)
             val exit = enter.plusDays(value.toLong()) // noches = value
 
-            registrations += RegistrationDto(
+            registrations += Registration(
                 collection = "registrations",
                 country = country,
                 dateEnter = enter.toReportDate(),

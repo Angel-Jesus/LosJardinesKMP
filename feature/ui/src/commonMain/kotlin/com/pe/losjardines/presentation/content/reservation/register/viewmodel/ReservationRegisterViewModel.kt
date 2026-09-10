@@ -14,11 +14,11 @@ import com.pe.losjardines.usecases.catalog.GetRegionsUseCase
 import com.pe.losjardines.usecases.catalog.GetTypeRoomUseCase
 import com.pe.losjardines.usecases.content.SaveReservationUseCase
 import com.pe.losjardines.usecases.content.ValidateRoomAvailabilityUseCase
-import com.pe.losjardines.usecases.model.CountryDto
-import com.pe.losjardines.usecases.model.RegionDto
-import com.pe.losjardines.usecases.model.ReservationDto
-import com.pe.losjardines.usecases.model.RoomAvailability
-import com.pe.losjardines.usecases.model.TypeRoomDto
+import com.pe.losjardines.domain.model.Country
+import com.pe.losjardines.domain.model.Region
+import com.pe.losjardines.domain.model.Reservation
+import com.pe.losjardines.domain.model.RoomAvailability
+import com.pe.losjardines.domain.model.TypeRoom
 import com.pe.losjardines.utils.companions.EMPTY
 import com.pe.losjardines.utils.getDateNow
 import com.pe.losjardines.utils.getDayNow
@@ -63,9 +63,9 @@ class ReservationRegisterViewModel(
     private fun saveData() {
         val collection = getDateNow().year.toString()
 
-        val reservation = ReservationDto(
+        val reservation = Reservation(
             collection = collection,
-            idFirebase = String.EMPTY,
+            remoteId = String.EMPTY,
             userName = fullName.value.text,
             dateEnter = checkInDate.value,
             dateExit = checkOutDate.value,
@@ -117,7 +117,7 @@ class ReservationRegisterViewModel(
         )
     }
 
-    private fun roomConflictMessage(reservation: ReservationDto): String =
+    private fun roomConflictMessage(reservation: Reservation): String =
         "La habitación ${reservation.room} ya tiene una reserva (${reservation.dateEnter} - ${reservation.dateExit}) que se cruza con las fechas seleccionadas."
 
     private fun valueChanged(value: Any, field: FieldRegistration){
@@ -178,8 +178,8 @@ class ReservationRegisterViewModel(
     }
 
     data class CatalogState(
-        val countries: List<CountryDto> = emptyList(),
-        val regions: List<RegionDto> = emptyList(),
-        val typeRooms: List<TypeRoomDto> = emptyList()
+        val countries: List<Country> = emptyList(),
+        val regions: List<Region> = emptyList(),
+        val typeRooms: List<TypeRoom> = emptyList()
     )
 }

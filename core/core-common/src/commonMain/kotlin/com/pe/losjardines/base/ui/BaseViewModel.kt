@@ -8,6 +8,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -77,9 +78,11 @@ abstract class BaseViewModel<S : BaseUiState, E: BaseEvent, F: BaseEffect>(
         executeParallelJob?.cancel()
         executeParallelJob = viewModelScope.launch {
             try {
-                val r1 = async { first() }
-                val r2 = async { second() }
-                onSuccess(r1.await(), r2.await())
+                coroutineScope {
+                    val r1 = async { first() }
+                    val r2 = async { second() }
+                    onSuccess(r1.await(), r2.await())
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -99,10 +102,12 @@ abstract class BaseViewModel<S : BaseUiState, E: BaseEvent, F: BaseEffect>(
         executeParallelJob?.cancel()
         executeParallelJob = viewModelScope.launch {
             try {
-                val r1 = async { first() }
-                val r2 = async { second() }
-                val r3 = async { third() }
-                onSuccess(r1.await(), r2.await(), r3.await())
+                coroutineScope {
+                    val r1 = async { first() }
+                    val r2 = async { second() }
+                    val r3 = async { third() }
+                    onSuccess(r1.await(), r2.await(), r3.await())
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

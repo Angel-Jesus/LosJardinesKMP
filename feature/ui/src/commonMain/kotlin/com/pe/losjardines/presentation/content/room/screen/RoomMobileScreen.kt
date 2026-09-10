@@ -30,7 +30,7 @@ import com.pe.losjardines.components.loading.LoadingAJ
 import com.pe.losjardines.presentation.components.HeaderComponent
 import com.pe.losjardines.presentation.content.room.contract.RoomEvent
 import com.pe.losjardines.presentation.content.room.viewmodel.RoomViewModel
-import com.pe.losjardines.usecases.model.RoomDto
+import com.pe.losjardines.domain.model.Room
 import com.pe.losjardines.values.AppTheme
 import com.pe.losjardines.values.AppTypography
 import com.pe.losjardines.values.BackgroundAvailableRoom
@@ -96,7 +96,7 @@ fun RoomMobileScreen(
 @Composable
 fun RoomCard(
     modifier: Modifier = Modifier,
-    data: RoomDto,
+    data: Room,
     onClick: () -> Unit = {},
     typography: AppTypography
 ){
@@ -148,7 +148,7 @@ fun RoomCard(
 private fun RoomCardPreview(){
     AppTheme {
         RoomCard(
-            data = RoomDto("105",35, false),
+            data = Room("105",35, false),
             typography = LocalAppTypographyCore.current
         )
     }

@@ -9,7 +9,6 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.nativeCocoapods)
-    alias(libs.plugins.kotlinx.serialization)
     alias(libs.plugins.buildkonfig)
     alias(libs.plugins.google.services)
 }
@@ -83,14 +82,11 @@ kotlin {
             implementation(project(":domain"))
             // Feature Login UI
             implementation(project(":feature:ui"))
-            // Data
+            // Data: publica su propia lista de modulos de Koin, incluida la infraestructura
             implementation(project(":feature:data"))
             // Core
             implementation(project(":core:core-ui"))
             implementation(project(":core:core-common"))
-            // Necesarios solo para ensamblar el grafo de Koin en di/ShareModule.kt
-            implementation(project(":core:core-network"))
-            implementation(project(":core:core-database"))
         }
 
         iosMain.dependencies {
@@ -111,8 +107,8 @@ android {
 
     defaultConfig {
         applicationId = "com.pe.losjardines"
-        minSdk = 35//libs.versions.android.minSdk.get().toInt()
-        targetSdk = 35//libs.versions.android.targetSdk.get().toInt()
+        minSdk = libs.versions.android.minSdk.get().toInt()
+        targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
         versionName = "1.0"
     }

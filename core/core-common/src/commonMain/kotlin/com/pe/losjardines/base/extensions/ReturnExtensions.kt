@@ -28,12 +28,7 @@ suspend fun <T> Either<Failure, T>.collectEither(
         is Either.Error -> onError(this.error)
     }
 }
-/**
- * Devuelve el valor o lanza el [Failure] como excepcion.
- *
- * Es el puente entre los puertos, que devuelven [Either], y los casos de uso, que se declaran
- * con `@Throws` y dejan que el BaseViewModel capture el fallo.
- */
+
 fun <T> Either<Failure, T>.getOrThrow(): T = when (this) {
     is Either.Success -> data
     is Either.Error -> throw error.toException()

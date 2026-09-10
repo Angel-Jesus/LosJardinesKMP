@@ -11,10 +11,6 @@ val splashScreenModules = module{
     singleOf(::NavigationViewModel)
 }
 
-/**
- * El modulo de aplicacion solo conoce presentacion, dominio y la fachada de datos.
- * La infraestructura (Firebase, SQLDelight, NetworkChecker) la aporta [dataModules].
- */
 private val appModules: List<Module>
     get() = buildList {
         // Presentacion

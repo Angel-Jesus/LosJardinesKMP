@@ -88,6 +88,9 @@ kotlin {
             // Core
             implementation(project(":core:core-ui"))
             implementation(project(":core:core-common"))
+            // Necesarios solo para ensamblar el grafo de Koin en di/ShareModule.kt
+            implementation(project(":core:core-network"))
+            implementation(project(":core:core-database"))
         }
 
         iosMain.dependencies {

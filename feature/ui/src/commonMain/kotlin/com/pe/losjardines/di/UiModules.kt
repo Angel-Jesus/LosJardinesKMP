@@ -11,9 +11,7 @@ import com.pe.losjardines.presentation.login.viewmodel.LoginViewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
-val uiModules = module{
-    includes(domainModules)
-
+val uiModules = module {
     viewModelOf(::LoginViewModel)
     viewModelOf(::RegistrationViewModel)
     viewModelOf(::ConsultationViewModel)

@@ -23,8 +23,6 @@ import com.pe.losjardines.usecases.content.UpdateStateRoomUseCase
 import com.pe.losjardines.usecases.login.CheckSessionUseCase
 import com.pe.losjardines.usecases.login.LoginUseCase
 import com.pe.losjardines.usecases.login.LogoutUseCase
-import com.pe.losjardines.utils.files.ExcelEditor
-import com.pe.losjardines.utils.files.ExcelGenerator
 import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.module
 
@@ -52,6 +50,4 @@ val domainModules = module {
     factoryOf(::GenerateExcelReportUseCase)
     factoryOf(::UpdateRegisterByCloudUseCase)
     factoryOf(::UpdateReservationByCloudUseCase)
-
-    single<ExcelGenerator> { ExcelEditor() }
 }

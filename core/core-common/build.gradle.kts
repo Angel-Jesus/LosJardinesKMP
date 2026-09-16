@@ -19,9 +19,22 @@ kotlin {
             // Date Time
             implementation(libs.kotlinx.datetime)
         }
+
+        iosTest.dependencies {
+            implementation(libs.kotlin.test)
+        }
     }
 }
 
 android {
     namespace = "com.pe.losjardines.core.coreCommon"
+}
+
+// Los tests de iOS usan la misma plantilla del reporte que se empaqueta en la app. simctl solo
+// pasa al simulador las variables de entorno con el prefijo SIMCTL_CHILD_.
+tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest>().configureEach {
+    environment(
+        "SIMCTL_CHILD_LJ_REPORT_TEMPLATE",
+        rootProject.file("iosApp/iosApp/reporte_mensual_v1.xlsx").absolutePath
+    )
 }

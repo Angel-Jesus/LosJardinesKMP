@@ -27,9 +27,9 @@ class GetClientsRegisterUseCase(
         val month = MonthFilter.fromDisplayName(filter.month)
         val year = filter.year.toIntOrNull() ?: 0
         val dateInit = getDateToEpochMillis(1, month?.number ?: 0, year)
-            ?: throw Failure.UnknownFailure("Error getting month or year").toException()
+            ?: throw Failure.UnknownFailure("Es necesario colocar un mes y un año").toException()
         val dateLast = getDateToEpochMillis(getLastDayOfMonth(year, month?.number ?: 0), month?.number ?: 0, year)
-            ?: throw Failure.UnknownFailure("Error getting month or year").toException()
+            ?: throw Failure.UnknownFailure("Es necesario colocar un mes y un año").toException()
 
         return clientRepository
             .getRegistered(dateInit, dateLast, filter.searchDni?.takeIf { it.isNotEmpty() })

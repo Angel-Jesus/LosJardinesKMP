@@ -139,8 +139,9 @@ fun TextInputAJ(
                 trailingIcon = isTypePassword.isPasswordCase(colors, trailingIcon, passwordVisible),
                 enabled = enabled,
                 readOnly = readOnly,
+                singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = inputType.toKeyboardType()),
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = colors.focusedContainerColor,
                     unfocusedContainerColor = colors.unfocusedContainerColor,
@@ -212,6 +213,7 @@ fun TextInputAJ(
     trailingIcon: Any? = null,
     colors: TextInputAJColors = TextInputAJColors(),
     isTypePassword: Boolean = false,
+    singleLine: Boolean = true,
     typography: AppTypography = LocalAppTypographyCore.current
 ) {
     val passwordVisible = remember { mutableStateOf(!isTypePassword) }
@@ -220,7 +222,7 @@ fun TextInputAJ(
         label?.let {
             Text(
                 text = it,
-                style = typography.titleMedium
+                style = typography.titleSmall
             )
             Spacer(modifier = Modifier.height(8.dp))
         }
@@ -269,8 +271,9 @@ fun TextInputAJ(
                 trailingIcon = isTypePassword.isPasswordCase(colors, trailingIcon, passwordVisible),
                 enabled = enabled,
                 readOnly = readOnly,
+                singleLine = singleLine,
                 keyboardOptions = KeyboardOptions(keyboardType = inputType.toKeyboardType()),
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = colors.focusedContainerColor,
                     unfocusedContainerColor = colors.unfocusedContainerColor,

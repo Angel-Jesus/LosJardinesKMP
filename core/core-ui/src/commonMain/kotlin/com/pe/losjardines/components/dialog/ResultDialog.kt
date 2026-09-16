@@ -139,6 +139,7 @@ private fun ResultDialogContent(
  * @param modifier              Modificador de Compose para controlar el layout externo del diálogo.
  * @param title                 Texto principal del diálogo que resume el resultado.
  * @param description           Texto secundario opcional con detalles adicionales. Si es null, no se muestra.
+ * @param visibility      Controla si el diálogo es visible o no en pantalla.
  * @param primaryButtonText     Texto del botón primario (acción principal, ej: "Aceptar", "Reintentar").
  * @param secondaryButtonText   Texto del botón secundario (acción alternativa, ej: "Cancelar", "Volver").
  * @param onPrimaryClick        Lambda ejecutada al pulsar el botón primario.
@@ -151,6 +152,7 @@ fun ResultActionDialog(
     modifier: Modifier = Modifier,
     title: String,
     description: String? = null,
+    visibility: Boolean = false,
     primaryButtonText: String,
     secondaryButtonText: String,
     onPrimaryClick: () -> Unit,
@@ -158,19 +160,21 @@ fun ResultActionDialog(
     onDismiss: () -> Unit,
     typography: AppTypography = LocalAppTypographyCore.current
 ){
-    Dialog(
-        onDismissRequest = onDismiss
-    ){
-        ResultActionDialogContent(
-            modifier = modifier,
-            title = title,
-            description = description,
-            primaryButtonText = primaryButtonText,
-            secondaryButtonText = secondaryButtonText,
-            onPrimaryClick = onPrimaryClick,
-            onSecondaryClick = onSecondaryClick,
-            typography = typography
-        )
+    if(visibility){
+        Dialog(
+            onDismissRequest = onDismiss
+        ){
+            ResultActionDialogContent(
+                modifier = modifier,
+                title = title,
+                description = description,
+                primaryButtonText = primaryButtonText,
+                secondaryButtonText = secondaryButtonText,
+                onPrimaryClick = onPrimaryClick,
+                onSecondaryClick = onSecondaryClick,
+                typography = typography
+            )
+        }
     }
 }
 
@@ -203,7 +207,7 @@ private fun ResultActionDialogContent(
         )
 
         if(!description.isNullOrEmpty()) {
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = description,
                 style = typography.bodyLarge,
@@ -212,6 +216,8 @@ private fun ResultActionDialogContent(
             )
         }
 
+        Spacer(modifier = Modifier.height(8.dp))
+
         Row(
             modifier = Modifier.padding(top = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -219,14 +225,16 @@ private fun ResultActionDialogContent(
             ButtonAJ(
                 modifier = Modifier.weight(1f),
                 text = primaryButtonText,
-                onClick = onPrimaryClick
+                onClick = onPrimaryClick,
+                verticalSpacing = 4.dp
             )
 
             ButtonAJ(
                 modifier = Modifier.weight(1f),
                 text = secondaryButtonText,
                 colors = ButtonDefaults.buttonColors(containerColor = BackgroundBrandInvertedColor, contentColor = BrandIconColor),
-                onClick = onSecondaryClick
+                onClick = onSecondaryClick,
+                verticalSpacing = 4.dp
             )
         }
     }

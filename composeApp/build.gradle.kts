@@ -117,9 +117,34 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+    // Clave de subida a Play Store. Los datos viven en `keystore.properties` (fuera de git);
+    // si el archivo no existe, el release se genera sin firmar.
+    val keystoreProperties = Properties().apply {
+        val file = rootProject.file("keystore.properties")
+        if (file.exists()) file.inputStream().use { load(it) }
+    }
+
+    signingConfigs {
+        if (keystoreProperties.isNotEmpty()) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         getByName("release") {
-            isMinifyEnabled = false
+            // R8: reduce, optimiza y ofusca el código; también elimina recursos no usados.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+            signingConfig = signingConfigs.findByName("release")
         }
     }
     compileOptions {
@@ -132,10 +157,49 @@ compose.desktop {
     application {
         mainClass = "com.pe.losjardines.MainKt"
 
+        // ProGuard viene activo en los builds release y elimina clases que Firebase, Koin y la
+        // serialización cargan por reflexión: el ejecutable compila pero falla al abrirse.
+        buildTypes.release.proguard {
+            isEnabled.set(false)
+        }
+
         nativeDistributions {
-            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "com.pe.losjardines"
+            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Deb)
+            // Nombre visible del programa instalado (LosJardines.exe, carpeta y acceso directo).
+            packageName = "LosJardines"
+            // En Windows debe tener el formato MAYOR.MENOR.BUILD, con MAYOR mayor que 0.
             packageVersion = "1.0.0"
+            description = "Registro de huéspedes y reservas de Los Jardines"
+            vendor = "Los Jardines"
+
+            // Módulos del JDK que se empaquetan con la app (obtenidos con `suggestRuntimeModules`).
+            // Si falta alguno, la app funciona desde el IDE pero falla ya instalada.
+            // `jdk.crypto.ec` no lo detecta la herramienta, pero sin él fallan las conexiones TLS
+            // con los servidores de Google en JDK 17/21.
+            modules(
+                "java.compiler",
+                "java.instrument",
+                "java.management",
+                "java.naming",
+                "java.sql",
+                "jdk.unsupported",
+                "jdk.crypto.ec"
+            )
+
+            windows {
+                menuGroup = "Los Jardines"
+                shortcut = true
+                dirChooser = true
+                // Instala en la cuenta del usuario, sin pedir permisos de administrador.
+                perUserInstall = true
+                // No cambiar: Windows lo usa para reconocer una versión nueva como actualización
+                // de la instalada en lugar de instalarla en paralelo.
+                upgradeUuid = "3BBF4451-DB4A-4215-87A3-9404A18E8A78"
+            }
+
+            macOS {
+                bundleID = "com.pe.losjardines"
+            }
         }
     }
 }

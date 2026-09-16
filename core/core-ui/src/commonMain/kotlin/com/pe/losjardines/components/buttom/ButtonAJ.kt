@@ -11,6 +11,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pe.losjardines.values.AppTypography
 import com.pe.losjardines.values.BackgroundBrandColor
@@ -37,7 +39,8 @@ fun ButtonAJ(
     text: String,
     onClick: () -> Unit,
     colors: ButtonColors = ButtonDefaults.buttonColors(containerColor = BackgroundBrandColor),
-    typography: AppTypography = LocalAppTypographyCore.current
+    textStyle: TextStyle = LocalAppTypographyCore.current.titleMedium,
+    verticalSpacing: Dp = 8.dp
 ){
     Button(
         modifier = modifier,
@@ -47,9 +50,9 @@ fun ButtonAJ(
         shape = RoundedCornerShape(8.dp)
     ){
         Text(
-            modifier = Modifier.padding(vertical = 8.dp),
+            modifier = Modifier.padding(vertical = verticalSpacing),
             text = text,
-            style = typography.titleMedium
+            style = textStyle
         )
     }
 }

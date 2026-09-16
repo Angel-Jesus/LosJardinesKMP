@@ -1,5 +1,6 @@
 package com.pe.losjardines.presentation.content.registration.screen
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
@@ -13,12 +14,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.pe.losjardines.components.buttom.ButtonAJ
 import com.pe.losjardines.components.dialog.ResultDialog
@@ -30,6 +31,7 @@ import com.pe.losjardines.components.textInput.TextInputAJ
 import com.pe.losjardines.presentation.components.HeaderComponent
 import com.pe.losjardines.presentation.content.registration.contract.RegistrationEffect
 import com.pe.losjardines.presentation.content.registration.contract.RegistrationEvent
+import com.pe.losjardines.presentation.content.registration.contract.RegistrationState
 import com.pe.losjardines.presentation.content.registration.viewmodel.RegistrationViewModel
 import com.pe.losjardines.presentation.content.utils.DocumentType
 import com.pe.losjardines.presentation.content.utils.FieldRegistration
@@ -38,6 +40,8 @@ import com.pe.losjardines.presentation.content.utils.Sex
 import com.pe.losjardines.utils.companions.EMPTY
 import com.pe.losjardines.utils.getDayNow
 import com.pe.losjardines.utils.toDateStringResult
+import com.pe.losjardines.utils.toLocalDate
+import com.pe.losjardines.values.AppTheme
 import com.pe.losjardines.values.AppTypography
 import com.pe.losjardines.values.LocalAppTypographyCore
 import kotlinx.coroutines.flow.collectLatest
@@ -58,6 +62,7 @@ import losjardineskmp.feature.ui.generated.resources.stay_detail_information_tit
 import losjardineskmp.feature.ui.generated.resources.travel_reason_input
 import losjardineskmp.feature.ui.generated.resources.type_room_input
 import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 
@@ -68,46 +73,11 @@ fun RegistrationMobileScreen(
     reservationRemoteId: String? = null,
     onBack: () -> Unit = {},
     onCompleted: () -> Unit = {},
-    viewModel: RegistrationViewModel = koinViewModel(),
-    typography: AppTypography = LocalAppTypographyCore.current
+    viewModel: RegistrationViewModel = koinViewModel()
 ){
-    var showDatePicker by rememberSaveable { mutableStateOf<Pair<FieldRegistration?, Boolean>>(Pair(null, false)) }
-    var isLoading by rememberSaveable{ mutableStateOf(false) }
-
-    val countryCatalog by viewModel.countryCatalog.collectAsState()
-    val regionCatalog by viewModel.regionCatalog.collectAsState()
-    val travelReasonCatalog by viewModel.reasonTravelCatalog.collectAsState()
-    val typeRoomsCatalog by viewModel.typeRoomsCatalog.collectAsState()
-
-    val fullName by viewModel.fullName.collectAsState()
-    val sex by viewModel.sex.collectAsState()
-    val country by viewModel.country.collectAsState()
-    val region by viewModel.region.collectAsState()
-    val travelReason by viewModel.travelReason.collectAsState()
-    val documentType by viewModel.documentType.collectAsState(DocumentType.DNI.type)
-    val documentNumber by viewModel.documentNumber.collectAsState()
-    val checkInDate by viewModel.checkInDate.collectAsState()
-    val checkOutDate by viewModel.checkOutDate.collectAsState()
-    val typeRoom by viewModel.typeRoom.collectAsState()
-    val room by viewModel.room.collectAsState()
-    val rate by viewModel.fee.collectAsState()
-    val observation by viewModel.observation.collectAsState()
+    val uiState by viewModel.uiState.collectAsState()
 
     var showResult by rememberSaveable { mutableStateOf(Pair(ResultState.NONE, String.EMPTY)) }
-
-    val enableButton by derivedStateOf {
-        fullName.text.isNotEmpty() &&
-        sex.isNotEmpty() &&
-        country.isNotEmpty() &&
-        validateRegion(country, region) &&
-        travelReason.isNotEmpty() &&
-        documentType.isNotEmpty() &&
-        documentNumber.text.isNotEmpty() &&
-        checkInDate.isNotEmpty() &&
-        room.text.isNotEmpty() &&
-        rate.text.isNotEmpty()
-    }
-
 
     LaunchedEffect(true){
         viewModel.onEvent(RegistrationEvent.GetCatalogInformation)
@@ -115,8 +85,6 @@ fun RegistrationMobileScreen(
             ?.let { viewModel.onEvent(RegistrationEvent.LoadReservation(it)) }
 
         viewModel.effect.collectLatest { effect ->
-            isLoading = false
-
             when(effect){
                 is RegistrationEffect.ErrorSave -> {
                     showResult = Pair(ResultState.ERROR, effect.message)
@@ -131,28 +99,6 @@ fun RegistrationMobileScreen(
         }
     }
 
-    if(showDatePicker.second){
-        NativeDatePicker(
-            initialDate = getDayNow(),
-            onDismiss = {
-                showDatePicker = Pair(null, false)
-            },
-            onDateSelected = {
-                when (showDatePicker.first) {
-                    FieldRegistration.CHECK_IN_DATE -> {
-                        viewModel.onEvent(RegistrationEvent.ValueChanged(it.toDateStringResult(), FieldRegistration.CHECK_IN_DATE))
-                    }
-                    FieldRegistration.CHECK_OUT_DATE -> {
-                        viewModel.onEvent(RegistrationEvent.ValueChanged(it.toDateStringResult(), FieldRegistration.CHECK_OUT_DATE))
-                    }
-                    else -> {
-                        println("Error: Field not found")
-                    }
-                }
-            }
-        )
-    }
-
     ResultDialog(
         modifier = Modifier,
         title = "Proceso del registro",
@@ -165,10 +111,57 @@ fun RegistrationMobileScreen(
         }
     )
 
-    if(isLoading){
+    if(uiState.loading){
         LoadingAJ(
             title = "Información del cliente",
             subtitle = "Enviando y guardando"
+        )
+    }
+
+    RegistrationMobileContent(
+        title = title,
+        uiState = uiState,
+        onBack = onBack,
+        dispatcherEvent = viewModel::onEvent
+    )
+}
+
+@Composable
+private fun RegistrationMobileContent(
+    title: String,
+    uiState: RegistrationState,
+    onBack: () -> Unit,
+    dispatcherEvent: (RegistrationEvent) -> Unit,
+    typography: AppTypography = LocalAppTypographyCore.current
+){
+    var showDatePicker by rememberSaveable { mutableStateOf<Pair<FieldRegistration?, Boolean>>(Pair(null, false)) }
+
+    if(showDatePicker.second){
+        val currentDate = when (showDatePicker.first) {
+            FieldRegistration.CHECK_IN_DATE -> uiState.checkInDate
+            FieldRegistration.CHECK_OUT_DATE -> uiState.checkOutDate
+            else -> String.EMPTY
+        }
+
+        NativeDatePicker(
+            // Si el campo ya tiene una fecha, el picker se abre posicionado en ella.
+            initialDate = currentDate.toLocalDate() ?: getDayNow(),
+            onDismiss = {
+                showDatePicker = Pair(null, false)
+            },
+            onDateSelected = {
+                when (showDatePicker.first) {
+                    FieldRegistration.CHECK_IN_DATE -> {
+                        dispatcherEvent(RegistrationEvent.ValueChanged(it.toDateStringResult(), FieldRegistration.CHECK_IN_DATE))
+                    }
+                    FieldRegistration.CHECK_OUT_DATE -> {
+                        dispatcherEvent(RegistrationEvent.ValueChanged(it.toDateStringResult(), FieldRegistration.CHECK_OUT_DATE))
+                    }
+                    else -> {
+                        println("Error: Field not found")
+                    }
+                }
+            }
         )
     }
 
@@ -196,9 +189,9 @@ fun RegistrationMobileScreen(
         item {
             TextInputAJ(
                 modifier = Modifier.fillMaxWidth(),
-                value = fullName,
+                value = uiState.fullName,
                 onValueChange = {
-                    viewModel.onEvent(RegistrationEvent.ValueChanged(it, FieldRegistration.FULL_NAME))
+                    dispatcherEvent(RegistrationEvent.ValueChanged(it, FieldRegistration.FULL_NAME))
                 },
                 inputType = InputType.TEXT_SPECIAL,
                 label = stringResource(Res.string.fullname_input)
@@ -210,9 +203,9 @@ fun RegistrationMobileScreen(
                 modifier = Modifier.fillMaxWidth(),
                 label = stringResource(Res.string.sex_input),
                 options = Sex.options,
-                selectedOption = sex,
+                selectedOption = uiState.sex,
                 onOptionSelected = {
-                    viewModel.onEvent(RegistrationEvent.ValueChanged(it, FieldRegistration.SEX))
+                    dispatcherEvent(RegistrationEvent.ValueChanged(it, FieldRegistration.SEX))
                 }
             )
         }
@@ -221,12 +214,12 @@ fun RegistrationMobileScreen(
             DropDownAJ(
                 modifier = Modifier.fillMaxWidth(),
                 label = stringResource(Res.string.country_of_residence_input),
-                options = countryCatalog.map { it.name },
-                selectedOption = country,
+                options = uiState.countries.map { it.name },
+                selectedOption = uiState.country,
                 onOptionSelected = {
-                    viewModel.onEvent(RegistrationEvent.ValueChanged(it, FieldRegistration.COUNTRY_OF_RESIDENCE))
+                    dispatcherEvent(RegistrationEvent.ValueChanged(it, FieldRegistration.COUNTRY_OF_RESIDENCE))
                 },
-                enabled = countryCatalog.isNotEmpty()
+                enabled = uiState.countries.isNotEmpty()
             )
         }
 
@@ -234,12 +227,12 @@ fun RegistrationMobileScreen(
             DropDownAJ(
                 modifier = Modifier.fillMaxWidth(),
                 label = stringResource(Res.string.region_of_residence_input),
-                options = regionCatalog.map { it.name },
-                selectedOption = region,
+                options = uiState.regions.map { it.name },
+                selectedOption = uiState.region,
                 onOptionSelected = {
-                    viewModel.onEvent(RegistrationEvent.ValueChanged(it, FieldRegistration.REGION_OF_RESIDENCE))
+                    dispatcherEvent(RegistrationEvent.ValueChanged(it, FieldRegistration.REGION_OF_RESIDENCE))
                 },
-                enabled = regionCatalog.isNotEmpty()
+                enabled = uiState.regions.isNotEmpty()
             )
         }
 
@@ -247,12 +240,12 @@ fun RegistrationMobileScreen(
             DropDownAJ(
                 modifier = Modifier.fillMaxWidth(),
                 label = stringResource(Res.string.travel_reason_input),
-                options = travelReasonCatalog.map { it.description },
-                selectedOption = travelReason,
+                options = uiState.travelReasons.map { it.description },
+                selectedOption = uiState.travelReason,
                 onOptionSelected = {
-                    viewModel.onEvent(RegistrationEvent.ValueChanged(it, FieldRegistration.TRAVEL_REASON))
+                    dispatcherEvent(RegistrationEvent.ValueChanged(it, FieldRegistration.TRAVEL_REASON))
                 },
-                enabled = travelReasonCatalog.isNotEmpty()
+                enabled = uiState.travelReasons.isNotEmpty()
             )
         }
 
@@ -261,9 +254,9 @@ fun RegistrationMobileScreen(
                 modifier = Modifier.fillMaxWidth(),
                 label = stringResource(Res.string.document_type_input),
                 options = DocumentType.options,
-                selectedOption = documentType,
+                selectedOption = uiState.documentType,
                 onOptionSelected = {
-                    viewModel.onEvent(RegistrationEvent.ValueChanged(it, FieldRegistration.DOCUMENT_TYPE))
+                    dispatcherEvent(RegistrationEvent.ValueChanged(it, FieldRegistration.DOCUMENT_TYPE))
                 }
             )
         }
@@ -271,9 +264,9 @@ fun RegistrationMobileScreen(
         item {
             TextInputAJ(
                 modifier = Modifier.fillMaxWidth(),
-                value = documentNumber,
+                value = uiState.documentNumber,
                 onValueChange = {
-                    viewModel.onEvent(RegistrationEvent.ValueChanged(it, FieldRegistration.DOCUMENT_NUMBER))
+                    dispatcherEvent(RegistrationEvent.ValueChanged(it, FieldRegistration.DOCUMENT_NUMBER))
                 },
                 inputType = InputType.DOCUMENT,
                 label = stringResource(Res.string.document_number_input)
@@ -292,7 +285,7 @@ fun RegistrationMobileScreen(
         item {
             TextInputAJ(
                 modifier = Modifier.fillMaxWidth(),
-                value = checkInDate,
+                value = uiState.checkInDate,
                 readOnly = true,
                 enableClickable = true,
                 onClick = {
@@ -305,7 +298,7 @@ fun RegistrationMobileScreen(
         item {
             TextInputAJ(
                 modifier = Modifier.fillMaxWidth(),
-                value = checkOutDate,
+                value = uiState.checkOutDate,
                 readOnly = true,
                 enableClickable = true,
                 onClick = {
@@ -319,10 +312,10 @@ fun RegistrationMobileScreen(
             DropDownAJ(
                 modifier = Modifier.fillMaxWidth(),
                 label = stringResource(Res.string.type_room_input),
-                options = typeRoomsCatalog.map { it.description },
-                selectedOption = typeRoom,
+                options = uiState.typeRooms.map { it.description },
+                selectedOption = uiState.typeRoom,
                 onOptionSelected = {
-                    viewModel.onEvent(RegistrationEvent.ValueChanged(it, FieldRegistration.TYPE_ROOM))
+                    dispatcherEvent(RegistrationEvent.ValueChanged(it, FieldRegistration.TYPE_ROOM))
                 }
             )
         }
@@ -330,9 +323,9 @@ fun RegistrationMobileScreen(
         item {
             TextInputAJ(
                 modifier = Modifier.fillMaxWidth(),
-                value = room,
+                value = uiState.room,
                 onValueChange = {
-                    viewModel.onEvent(RegistrationEvent.ValueChanged(it, FieldRegistration.ROOM))
+                    dispatcherEvent(RegistrationEvent.ValueChanged(it, FieldRegistration.ROOM))
                 },
                 inputType = InputType.NUMBER,
                 label = stringResource(Res.string.room_input)
@@ -342,9 +335,9 @@ fun RegistrationMobileScreen(
         item {
             TextInputAJ(
                 modifier = Modifier.fillMaxWidth(),
-                value = rate,
+                value = uiState.rate,
                 onValueChange = {
-                    viewModel.onEvent(RegistrationEvent.ValueChanged(it, FieldRegistration.RATE))
+                    dispatcherEvent(RegistrationEvent.ValueChanged(it, FieldRegistration.RATE))
                 },
                 inputType = InputType.DECIMAL,
                 label = stringResource(Res.string.rate_input)
@@ -354,9 +347,9 @@ fun RegistrationMobileScreen(
         item {
             TextInputAJ(
                 modifier = Modifier.fillMaxWidth(),
-                value = observation,
+                value = uiState.observation,
                 onValueChange = {
-                    viewModel.onEvent(RegistrationEvent.ValueChanged(it, FieldRegistration.OBSERVATION))
+                    dispatcherEvent(RegistrationEvent.ValueChanged(it, FieldRegistration.OBSERVATION))
                 },
                 label = stringResource(Res.string.observation_input)
             )
@@ -367,10 +360,9 @@ fun RegistrationMobileScreen(
                 ButtonAJ(
                     modifier = Modifier.fillMaxWidth(),
                     text = "Guardar",
-                    enabled = enableButton,
+                    enabled = uiState.isSaveEnabled,
                     onClick = {
-                        isLoading = true
-                        viewModel.onEvent(RegistrationEvent.SaveData)
+                        dispatcherEvent(RegistrationEvent.SaveData)
                     }
                 )
             }
@@ -378,7 +370,17 @@ fun RegistrationMobileScreen(
     }
 }
 
-private fun validateRegion(country: String, region: String): Boolean{
-    if(country != "Perú") return true
-    return region.isNotEmpty()
+@Preview
+@Composable
+fun RegistrationMobileContentPreview() {
+    AppTheme {
+        Box(modifier = Modifier.background(Color.White)){
+            RegistrationMobileContent(
+                title = "Registro",
+                uiState = RegistrationState(),
+                onBack = {},
+                dispatcherEvent = {}
+            )
+        }
+    }
 }

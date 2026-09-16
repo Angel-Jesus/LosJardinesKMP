@@ -1,14 +1,12 @@
 package com.pe.losjardines.presentation.content.registration.viewmodel
 
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.lifecycle.viewModelScope
 import com.pe.losjardines.base.error.getMessage
 import com.pe.losjardines.base.ui.BaseViewModel
 import com.pe.losjardines.presentation.content.registration.contract.RegistrationEffect
 import com.pe.losjardines.presentation.content.registration.contract.RegistrationEvent
 import com.pe.losjardines.presentation.content.registration.contract.RegistrationState
 import com.pe.losjardines.presentation.content.utils.FieldRegistration
-import com.pe.losjardines.presentation.content.utils.mapToState
 import com.pe.losjardines.usecases.catalog.GetCountriesUseCase
 import com.pe.losjardines.usecases.catalog.GetReasonTravelsUseCase
 import com.pe.losjardines.usecases.catalog.GetRegionsUseCase
@@ -18,18 +16,11 @@ import com.pe.losjardines.usecases.content.GetReservationByIdUseCase
 import com.pe.losjardines.usecases.content.SaveCustomerRegistrationUseCase
 import com.pe.losjardines.usecases.content.ValidateRoomAvailabilityUseCase
 import com.pe.losjardines.domain.model.Country
-import com.pe.losjardines.domain.model.Region
 import com.pe.losjardines.domain.model.Registration
 import com.pe.losjardines.domain.model.Reservation
 import com.pe.losjardines.domain.model.RoomAvailability
-import com.pe.losjardines.domain.model.TravelReason
-import com.pe.losjardines.domain.model.TypeRoom
 import com.pe.losjardines.utils.companions.EMPTY
 import com.pe.losjardines.utils.getDateNow
-import com.pe.losjardines.utils.getDayNow
-import com.pe.losjardines.utils.toDateStringResult
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.update
 
 class RegistrationViewModel(
     private val getCountriesUseCase: GetCountriesUseCase,
@@ -42,26 +33,6 @@ class RegistrationViewModel(
     private val validateRoomAvailabilityUseCase: ValidateRoomAvailabilityUseCase
 ): BaseViewModel<RegistrationState, RegistrationEvent, RegistrationEffect>(RegistrationState()) {
 
-    private val _catalogState = MutableStateFlow(CatalogState())
-    val countryCatalog = _catalogState.mapToState(viewModelScope, emptyList(), mapper = { it.countries })
-    val regionCatalog = _catalogState.mapToState(viewModelScope, emptyList(), mapper = { it.regions })
-    val reasonTravelCatalog = _catalogState.mapToState(viewModelScope, emptyList(), mapper = { it.travelReasons })
-    val typeRoomsCatalog = _catalogState.mapToState(viewModelScope, emptyList(), mapper = { it.typeRooms })
-
-    val fullName = uiState.mapToState(viewModelScope, TextFieldValue(), mapper = { it.fullName })
-    val sex = uiState.mapToState(viewModelScope, String.EMPTY, mapper = { it.sex })
-    val country = uiState.mapToState(viewModelScope, String.EMPTY, mapper = { it.country })
-    val typeRoom = uiState.mapToState(viewModelScope, String.EMPTY, mapper = { it.typeRoom })
-    val region = uiState.mapToState(viewModelScope, String.EMPTY, mapper = { it.region })
-    val travelReason = uiState.mapToState(viewModelScope, String.EMPTY, mapper = { it.travelReason })
-    val documentType = uiState.mapToState(viewModelScope, String.EMPTY, mapper = { it.documentType })
-    val documentNumber = uiState.mapToState(viewModelScope, TextFieldValue(), mapper = { it.documentNumber })
-    val checkInDate = uiState.mapToState(viewModelScope, getDayNow().toDateStringResult(), mapper = { it.checkInDate })
-    val checkOutDate = uiState.mapToState(viewModelScope, String.EMPTY, mapper = { it.checkOutDate })
-    val room = uiState.mapToState(viewModelScope, TextFieldValue(), mapper = { it.room })
-    val fee = uiState.mapToState(viewModelScope, TextFieldValue(), mapper = { it.rate })
-    val observation = uiState.mapToState(viewModelScope, TextFieldValue(), mapper = { it.observation })
-
     override fun onEvent(event: RegistrationEvent) {
         when(event){
             is RegistrationEvent.GetCatalogInformation -> getCatalogInformation()
@@ -72,25 +43,30 @@ class RegistrationViewModel(
     }
 
     private fun saveData() {
-        val collection = getDateNow().year.toString()
-        val reservation = uiState.value.reservation
+        val state = uiState.value
+        if (!state.isSaveEnabled) return
+
+        val reservation = state.reservation
 
         val customerInformation = Registration(
-            collection = collection,
-            country = country.value,
-            dateEnter = checkInDate.value,
-            dateExit = checkOutDate.value,
-            fee = fee.value.text,
-            sex = sex.value,
-            name = fullName.value.text,
-            typeDocument = documentType.value,
-            numberDocument = documentNumber.value.text,
-            observation = observation.value.text,
-            reasonTravel = travelReason.value,
-            region = region.value,
-            typeRoom = typeRoom.value,
-            room = room.value.text
+            collection = getDateNow().year.toString(),
+            country = state.country,
+            dateEnter = state.checkInDate,
+            dateExit = state.checkOutDate,
+            fee = state.rate.text,
+            sex = state.sex,
+            name = state.fullName.text,
+            typeDocument = state.documentType,
+            numberDocument = state.documentNumber.text,
+            observation = state.observation.text,
+            reasonTravel = state.travelReason,
+            region = state.region,
+            typeRoom = state.typeRoom,
+            room = state.room.text
         )
+
+        updateState { copy(loading = true) }
+
         executeTask(
             task = {
                 // Antes de guardar se valida que la habitación no tenga otra reserva activa que
@@ -120,10 +96,11 @@ class RegistrationViewModel(
             onSuccess = { availability ->
                 when (availability) {
                     is RoomAvailability.Conflict -> {
+                        updateState { copy(loading = false) }
                         sendEffect(RegistrationEffect.ErrorSave(roomConflictMessage(availability.reservation)))
                     }
                     is RoomAvailability.Available -> {
-                        resetData()
+                        resetForm()
                         if (reservation != null) {
                             sendEffect(RegistrationEffect.CheckInCompleted)
                         } else {
@@ -133,6 +110,7 @@ class RegistrationViewModel(
                 }
             },
             onError = {
+                updateState { copy(loading = false) }
                 sendEffect(RegistrationEffect.ErrorSave(it.getMessage().orEmpty()))
             }
         )
@@ -170,9 +148,12 @@ class RegistrationViewModel(
         )
     }
 
-    private fun loadRegionsForSelectedCountry(countryName: String) {
+    private fun loadRegionsForSelectedCountry(
+        countryName: String,
+        countries: List<Country> = uiState.value.countries
+    ) {
         if (countryName.isEmpty()) return
-        val country = _catalogState.value.countries.find { it.name == countryName } ?: return
+        val country = countries.find { it.name == countryName } ?: return
         getRegions(country.id)
     }
 
@@ -182,12 +163,7 @@ class RegistrationViewModel(
             FieldRegistration.SEX -> updateState { copy(sex = value as String) }
             FieldRegistration.COUNTRY_OF_RESIDENCE -> {
                 updateState { copy(country = value as String) }
-
-                val country = _catalogState.value.countries.find { it.name == value }
-
-                country?.let {
-                    getRegions(it.id)
-                }
+                loadRegionsForSelectedCountry(value as String)
             }
             FieldRegistration.REGION_OF_RESIDENCE -> updateState { copy(region = value as String) }
             FieldRegistration.DOCUMENT_TYPE -> updateState { copy(documentType = value as String) }
@@ -208,15 +184,15 @@ class RegistrationViewModel(
             second = { getReasonTravelsUseCase.run() },
             third = { getTypeRoomUseCase.run() },
             onSuccess = { countries, reasons, typeRooms ->
-                _catalogState.update {
-                    it.copy(
+                updateState {
+                    copy(
                         countries = countries,
                         travelReasons = reasons,
                         typeRooms = typeRooms
                     )
                 }
                 // Si el formulario ya fue precargado (modo check-in), aseguramos las regiones del país.
-                loadRegionsForSelectedCountry(uiState.value.country)
+                loadRegionsForSelectedCountry(uiState.value.country, countries)
             },
             onError = {
                 println("Error: $it")
@@ -228,20 +204,24 @@ class RegistrationViewModel(
         executeTask(
             task = { getRegionsUseCase.run(countryId) },
             onSuccess = { regions ->
-                _catalogState.update { it.copy(regions = regions) }
-                if(regions.isEmpty()) updateState { copy(region = String.EMPTY) }
+                updateState {
+                    copy(
+                        regions = regions,
+                        region = if (regions.isEmpty()) String.EMPTY else region
+                    )
+                }
             }
         )
     }
 
-    private fun resetData(){
-        updateState { RegistrationState() }
+    // Limpia el formulario conservando los catálogos ya cargados.
+    private fun resetForm(){
+        updateState {
+            RegistrationState(
+                countries = countries,
+                travelReasons = travelReasons,
+                typeRooms = typeRooms
+            )
+        }
     }
-
-    data class CatalogState(
-        val countries: List<Country> = emptyList(),
-        val regions: List<Region> = emptyList(),
-        val travelReasons: List<TravelReason> = emptyList(),
-        val typeRooms: List<TypeRoom> = emptyList()
-    )
 }

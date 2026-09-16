@@ -37,7 +37,7 @@ class ConsultationViewModel(
     private val updateClientInfoUseCase: UpdateClientInfoUseCase,
     private val deleteClientUseCase: DeleteClientUseCase
 ): BaseViewModel<ConsultationState, ConsultationEvent, ConsultationEffect>(
-    ConsultationState(yearFilter = getDayNowParams().year.toString())
+    ConsultationState(yearFilter = getDayNowParams().year.toString(), monthFilter = MonthFilter.getMonthNow()?.displayName.orEmpty())
 ) {
     val catalogState = MutableStateFlow(CatalogState())
 
@@ -113,7 +113,7 @@ class ConsultationViewModel(
     private fun clearFilter() {
         updateState {
             copy(
-                monthFilter = MonthFilter.NONE.displayName,
+                monthFilter = MonthFilter.getMonthNow()?.displayName.orEmpty(),
                 yearFilter = getCurrentYear(),
                 searchDni = String.EMPTY,
                 showClearFilter = false
@@ -130,7 +130,14 @@ class ConsultationViewModel(
         executeTask(
             task = { getClientsRegisterUseCase.run(filter) },
             onSuccess = {
-                updateState { copy(clientsRegister = it, loading = false, showClearFilter = filter != null) }
+                updateState {
+                    copy(
+                        clientsRegister = it,
+                        loading = false,
+                        showClearFilter = filter != null,
+                        appliedFilter = filter ?: currentFilter
+                    )
+                }
             },
             onError = ::handleError
         )

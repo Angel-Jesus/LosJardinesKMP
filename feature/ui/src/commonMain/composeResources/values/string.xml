@@ -2,7 +2,7 @@
     <!-- Register part -->
     <string name="registration_title">Registro de clientes</string>
     <string name="registration_personal_information_title">Información personal</string>
-    <string name="stay_detail_information_title">Información de estadia</string>
+    <string name="stay_detail_information_title">Información de estadía</string>
 
     <string name="fullname_input">Nombres y Apellidos</string>
     <string name="sex_input">Sexo</string>

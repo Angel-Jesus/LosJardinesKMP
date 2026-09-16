@@ -1,5 +1,7 @@
 package com.pe.losjardines.utils.constance
 
+import com.pe.losjardines.utils.getDateNow
+
 enum class MonthFilter(val number: Int, val displayName: String) {
     NONE(0, "Seleccionar mes"),
     JANUARY(1, "Enero"),
@@ -18,5 +20,17 @@ enum class MonthFilter(val number: Int, val displayName: String) {
     companion object {
         fun fromNumber(number: Int): MonthFilter? = entries.find { it.number == number }
         fun fromDisplayName(name: String): MonthFilter? = entries.find { it.displayName == name }
+
+        fun getMonthNow(): MonthFilter? {
+            val dateNow = getDateNow()
+            return fromNumber(dateNow.monthNumber)
+        }
+
+        fun getMonthsByYear(year: String): List<String> {
+            val dateNow = getDateNow()
+            val currentMonth = if(year.isBlank() || year == dateNow.year.toString()) dateNow.monthNumber else DECEMBER.number
+            return entries.filter { it.number <= currentMonth && it.number != 0 }.map { it.displayName }
+
+        }
     }
 }

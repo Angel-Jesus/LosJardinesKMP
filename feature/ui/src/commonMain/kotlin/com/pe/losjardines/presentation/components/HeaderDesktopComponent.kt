@@ -1,6 +1,5 @@
 package com.pe.losjardines.presentation.components
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -34,8 +33,7 @@ fun HeaderDesktopComponent(
         Row(
             modifier = Modifier
                 .padding(vertical = 8.dp, horizontal = 24.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Column {
                 Text(
@@ -53,11 +51,14 @@ fun HeaderDesktopComponent(
                 )
             }
 
+            Spacer(modifier = Modifier.weight(1f))
+
             textButton?.let {
                 ButtonAJ(
-                    modifier = Modifier.width(200.dp),
                     text = textButton,
-                    onClick = onClickButton
+                    onClick = onClickButton,
+                    textStyle = typography.buttonMedium,
+                    verticalSpacing = 2.dp
                 )
             }
 

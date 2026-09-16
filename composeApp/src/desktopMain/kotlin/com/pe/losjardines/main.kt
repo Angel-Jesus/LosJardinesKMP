@@ -1,7 +1,9 @@
 package com.pe.losjardines
 
 import android.app.Application
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.window.ApplicationScope
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
@@ -19,23 +21,8 @@ import java.awt.Dimension
 private val WindowMinSize = DpSize(1000.dp, 600.dp)
 
 
-fun main() = application {
-    FirebasePlatform.initializeFirebasePlatform(object: FirebasePlatform(){
-        val storage = mutableMapOf<String, String>()
-
-        override fun clear(key: String) {
-            storage.remove(key)
-        }
-
-        override fun log(msg: String) {
-            println("message: $msg")
-        }
-
-        override fun retrieve(key: String): String? = storage[key]
-
-        override fun store(key: String, value: String) = storage.set(key, value)
-
-    })
+fun main() {
+    FirebasePlatform.initializeFirebasePlatform(FileFirebasePlatform())
 
     val options = FirebaseOptions(
         projectId = PROJECT_ID,
@@ -47,6 +34,11 @@ fun main() = application {
 
     initKoinModularization()
 
+    application { AppWindow() }
+}
+
+@Composable
+private fun ApplicationScope.AppWindow() {
     val windowState = rememberWindowState(size = WindowMinSize)
 
     Window(
@@ -60,7 +52,6 @@ fun main() = application {
                 WindowMinSize.width.value.toInt(),
                 WindowMinSize.height.value.toInt()
             )
-            // Evita el fondo nativo gris/oscuro que asoma al redimensionar la ventana.
             window.background = java.awt.Color.WHITE
             window.contentPane.background = java.awt.Color.WHITE
         }

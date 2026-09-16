@@ -138,26 +138,26 @@ private fun ReservationContent(
     var updateFieldParams by remember { mutableStateOf(UpdateFieldParams()) }
     var reservationToDelete by remember { mutableStateOf<Reservation?>(null) }
 
-
-    reservationToDelete?.let { target ->
-        ResultActionDialog(
-            modifier = Modifier,
-            title = "Eliminar reserva",
-            description = "Esta por eliminar la reserva. ¿Desea continuar?",
-            primaryButtonText = "Eliminar",
-            secondaryButtonText = "Cancelar",
-            onPrimaryClick = {
+    ResultActionDialog(
+        modifier = Modifier,
+        title = "Eliminar reserva",
+        description = "Esta por eliminar la reserva. ¿Desea continuar?",
+        primaryButtonText = "Eliminar",
+        secondaryButtonText = "Cancelar",
+        visibility = reservationToDelete != null,
+        onPrimaryClick = {
+            reservationToDelete?.let { target ->
                 dispatcherEvent(ReservationEvent.DeleteReservationInformation(target))
-                reservationToDelete = null
-            },
-            onSecondaryClick = {
-                reservationToDelete = null
-            },
-            onDismiss = {
-                reservationToDelete = null
             }
-        )
-    }
+            reservationToDelete = null
+        },
+        onSecondaryClick = {
+            reservationToDelete = null
+        },
+        onDismiss = {
+            reservationToDelete = null
+        }
+    )
 
     if (updateFieldParams.show) {
         FieldUpdateDialog(
@@ -346,7 +346,7 @@ private fun reservationColumns(
 )
 
 @Composable
-private fun CheckInAction(onClick: () -> Unit){
+fun CheckInAction(onClick: () -> Unit){
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(14.dp))

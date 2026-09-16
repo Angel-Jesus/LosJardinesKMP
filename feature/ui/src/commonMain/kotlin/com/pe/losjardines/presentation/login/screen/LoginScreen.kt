@@ -20,6 +20,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.pe.losjardines.components.buttom.ButtonAJ
@@ -96,7 +101,22 @@ internal fun LoginContent(
     typography: AppTypography = LocalAppTypographyCore.current,
 ) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp).offset(y = (-24).dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp)
+            .offset(y = (-24).dp)
+            .then(
+                if (isMobile) {
+                    Modifier
+                } else {
+                    Modifier.onPreviewKeyEvent { event ->
+                        val isEnter = event.type == KeyEventType.KeyDown &&
+                                (event.key == Key.Enter || event.key == Key.NumPadEnter)
+                        if (isEnter && uiState.canLogin) dispatcherEvent(LoginEvent.EnterLogin)
+                        isEnter
+                    }
+                }
+            ),
         verticalArrangement = Arrangement.Center
     ) {
         Image(
@@ -151,7 +171,7 @@ internal fun LoginContent(
             onClick = {
                 dispatcherEvent(LoginEvent.EnterLogin)
             },
-            enabled = uiState.email.isNotBlank() && uiState.password.isNotBlank()
+            enabled = uiState.canLogin
         )
     }
 }

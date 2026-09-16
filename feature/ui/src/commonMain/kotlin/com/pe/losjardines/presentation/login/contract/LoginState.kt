@@ -9,4 +9,7 @@ data class LoginState(
     val email: String = String.EMPTY,
     val password: String = String.EMPTY,
     val messageError: String = String.EMPTY
-): BaseUiState
+): BaseUiState {
+    val canLogin: Boolean
+        get() = email.isNotBlank() && password.isNotBlank() && !loading
+}

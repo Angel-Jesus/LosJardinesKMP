@@ -26,15 +26,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
+import androidx.navigation.compose.currentBackStackEntryAsState
 import com.pe.losjardines.navigation_content.items.ItemsContentNavScreen
 import com.pe.losjardines.values.AppTypography
 import com.pe.losjardines.values.BackgroundBrandColor
@@ -157,7 +157,9 @@ private fun SelectableCardColumn(
     items: List<ItemsContentNavScreen>,
     typography: AppTypography = LocalAppTypographyCore.current
 ){
-    var selected by remember { mutableIntStateOf(0) }
+    val currentBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = currentBackStackEntry?.destination?.route?.substringBefore('?')
+    val selected = items.indexOfFirst { it.route == currentRoute }.coerceAtLeast(0)
 
     val itemHeight = 54.dp
     val gap = 12.dp
@@ -194,8 +196,7 @@ private fun SelectableCardColumn(
                         .height(itemHeight)
                         .clip(RoundedCornerShape(16.dp))
                         .clickable {
-                            selected = index
-                            navigateBottomBar(navController, item.route)
+                            navigateSideBar(navController, item.route)
                         }
                         .padding(horizontal = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -220,5 +221,12 @@ private fun SelectableCardColumn(
                 }
             }
         }
+    }
+}
+
+fun navigateSideBar(navController: NavController, route: String) {
+    navController.navigate(route) {
+        popUpTo(navController.graph.findStartDestination().route.orEmpty())
+        launchSingleTop = true
     }
 }

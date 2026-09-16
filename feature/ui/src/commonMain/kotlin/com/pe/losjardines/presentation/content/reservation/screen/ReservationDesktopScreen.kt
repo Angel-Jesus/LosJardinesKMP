@@ -1,0 +1,317 @@
+package com.pe.losjardines.presentation.content.reservation.screen
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.pe.losjardines.components.chip.ChipAJList
+import com.pe.losjardines.components.dialog.FieldUpdateDialog
+import com.pe.losjardines.components.dialog.ResultActionDialog
+import com.pe.losjardines.components.dialog.ResultDialog
+import com.pe.losjardines.components.dialog.TypeField
+import com.pe.losjardines.components.empty_state.EmptyStateAJ
+import com.pe.losjardines.components.loading.LoadingAJ
+import com.pe.losjardines.domain.model.Reservation
+import com.pe.losjardines.domain.model.ReservationStatus
+import com.pe.losjardines.presentation.components.HeaderDesktopComponent
+import com.pe.losjardines.presentation.components.table.TableColumn
+import com.pe.losjardines.presentation.components.table.UpdateFieldParams
+import com.pe.losjardines.presentation.components.table.registrationColumn
+import com.pe.losjardines.presentation.components.table.tableSection
+import com.pe.losjardines.presentation.components.table.updateFieldParamsOf
+import com.pe.losjardines.presentation.content.reservation.contract.ReservationEvent
+import com.pe.losjardines.presentation.content.reservation.contract.ReservationState
+import com.pe.losjardines.presentation.content.reservation.viewmodel.ReservationViewModel
+import com.pe.losjardines.presentation.content.utils.DocumentType
+import com.pe.losjardines.presentation.content.utils.FieldRegistration
+import com.pe.losjardines.presentation.content.utils.Sex
+import com.pe.losjardines.values.BackgroundBrandColor
+import losjardineskmp.feature.ui.generated.resources.Res
+import losjardineskmp.feature.ui.generated.resources.description_not_reservation_found
+import losjardineskmp.feature.ui.generated.resources.ic_not_found
+import losjardineskmp.feature.ui.generated.resources.title_not_reservation_found
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+
+@Composable
+fun ReservationDesktopScreen(
+    title: String,
+    onCheckIn: (Reservation) -> Unit = {},
+    viewModel: ReservationViewModel = koinViewModel()
+){
+    val uiState by viewModel.uiState.collectAsState()
+    val catalog by viewModel.catalogState.collectAsState()
+
+    LifecycleEventEffect(Lifecycle.Event.ON_START){
+        viewModel.onEvent(ReservationEvent.GetReservations())
+    }
+
+    if(uiState.loading){
+        LoadingAJ(
+            title = "Reservas",
+            subtitle = "Obteniendo información"
+        )
+    }
+
+    ResultDialog(
+        modifier = Modifier,
+        title = "Sucedió un inconveniente",
+        description = uiState.errorMessage,
+        isSuccess = false,
+        visibility = uiState.errorMessage != null,
+        onDismiss = {
+            viewModel.hideErrorMessage()
+        }
+    )
+
+    ReservationContent(
+        dispatcherEvent = viewModel::onEvent,
+        title = title,
+        uiState = uiState,
+        catalog = catalog,
+        onCheckIn = onCheckIn
+    )
+}
+
+@Composable
+private fun ReservationContent(
+    dispatcherEvent: (ReservationEvent) -> Unit,
+    title: String,
+    uiState: ReservationState,
+    catalog: ReservationViewModel.CatalogState,
+    onCheckIn: (Reservation) -> Unit = {}
+){
+    val sharedScrollState = rememberScrollState()
+    var updateFieldParams by remember { mutableStateOf(UpdateFieldParams()) }
+    var reservationToDelete by remember { mutableStateOf<Reservation?>(null) }
+
+    ResultActionDialog(
+        modifier = Modifier,
+        title = "Eliminar reserva",
+        description = "Esta por eliminar la reserva. ¿Desea continuar?",
+        primaryButtonText = "Eliminar",
+        secondaryButtonText = "Cancelar",
+        visibility = reservationToDelete != null,
+        onPrimaryClick = {
+            reservationToDelete?.let { target ->
+                dispatcherEvent(ReservationEvent.DeleteReservationInformation(target))
+            }
+            reservationToDelete = null
+        },
+        onSecondaryClick = {
+            reservationToDelete = null
+        },
+        onDismiss = {
+            reservationToDelete = null
+        }
+    )
+
+    if (updateFieldParams.show) {
+        FieldUpdateDialog(
+            title = updateFieldParams.title,
+            descriptiion = updateFieldParams.description,
+            value = updateFieldParams.value,
+            typeField = updateFieldParams.typeField,
+            listOption = updateFieldParams.listOption,
+            aceptedEmpty = updateFieldParams.field == FieldRegistration.OBSERVATION,
+            onDismiss = {
+                updateFieldParams = UpdateFieldParams()
+            },
+            onConfirm = { value ->
+                dispatcherEvent(
+                    ReservationEvent.UpdateReservationInformation(
+                        value,
+                        updateFieldParams
+                    )
+                )
+                updateFieldParams = UpdateFieldParams()
+            }
+        )
+    }
+
+    val columns = reservationColumns(catalog)
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        HeaderDesktopComponent(
+            modifier = Modifier.fillMaxWidth(),
+            title = title,
+            subtitle = "Reservas activas y próximas llegadas"
+        )
+
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+        ){
+
+            item {
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+
+            item {
+                ChipAJList(
+                    modifier = Modifier.fillMaxWidth(),
+                    chips = chipFilters,
+                    selectedChip = chipFilters.find { it.text == uiState.reservationStatus.description },
+                    onChipSelected = {
+                        dispatcherEvent(ReservationEvent.FilterReservations(ReservationStatus.getByDescription(it.text)))
+                    }
+                )
+            }
+
+            item {
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+
+            tableSection(
+                columns = columns,
+                rows = uiState.reservations,
+                rowKey = { it.remoteId },
+                scrollState = sharedScrollState,
+                actionWidth = ACTION_COLUMN_WIDTH,
+                onUpdateClick = { if(uiState.reservationStatus.description == ReservationStatus.CHECK_IN.description) updateFieldParams = it },
+                emptyContent = {
+                    EmptyStateAJ(
+                        modifier = Modifier.fillMaxWidth(),
+                        image = Res.drawable.ic_not_found,
+                        title = stringResource(Res.string.title_not_reservation_found),
+                        description = stringResource(Res.string.description_not_reservation_found)
+                    )
+                },
+                rowAction = { reservation ->
+                    if(reservation.attentionState == ReservationStatus.CHECK_IN.value){
+                        CheckInAction(
+                            onClick = { onCheckIn(reservation) }
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.width(4.dp))
+
+                    Icon(
+                        modifier = Modifier
+                            .size(24.dp)
+                            .clip(CircleShape)
+                            .clickable(
+                                onClick = { reservationToDelete = reservation }
+                            ),
+                        imageVector = Icons.Default.DeleteOutline,
+                        contentDescription = null,
+                        tint = BackgroundBrandColor
+                    )
+                }
+            )
+        }
+    }
+
+}
+
+private fun reservationColumns(
+    catalog: ReservationViewModel.CatalogState
+): List<TableColumn<Reservation>> = listOf(
+    registrationColumn(
+        field = FieldRegistration.ROOM,
+        value = { it.room },
+        update = {
+            updateFieldParamsOf(FieldRegistration.ROOM, it.id ?: 0L, it.collection, it.remoteId, it.room, TypeField.NUMBER)
+        }
+    ),
+    registrationColumn(
+        field = FieldRegistration.FULL_NAME,
+        value = { it.userName },
+        update = {
+            updateFieldParamsOf(FieldRegistration.FULL_NAME, it.id ?: 0L, it.collection, it.remoteId, it.userName, TypeField.TEXT_SPECIAL)
+        }
+    ),
+    registrationColumn(
+        field = FieldRegistration.SEX,
+        value = { Sex.getAbbreviations(it.sex) },
+        update = {
+            updateFieldParamsOf(FieldRegistration.SEX, it.id ?: 0L, it.collection, it.remoteId, it.sex, TypeField.DROP_DOWN, Sex.options)
+        }
+    ),
+    registrationColumn(
+        field = FieldRegistration.CHECK_IN_DATE,
+        value = { it.dateEnter },
+        update = {
+            updateFieldParamsOf(FieldRegistration.CHECK_IN_DATE, it.id ?: 0L, it.collection, it.remoteId, it.dateEnter, TypeField.DATE_PICKER)
+        }
+    ),
+    registrationColumn(
+        field = FieldRegistration.CHECK_OUT_DATE,
+        value = { it.dateExit },
+        update = {
+            updateFieldParamsOf(FieldRegistration.CHECK_OUT_DATE, it.id ?: 0L, it.collection, it.remoteId, it.dateExit, TypeField.DATE_PICKER)
+        }
+    ),
+    registrationColumn(
+        field = FieldRegistration.DOCUMENT_TYPE,
+        value = { it.typeDocument },
+        update = {
+            updateFieldParamsOf(FieldRegistration.DOCUMENT_TYPE, it.id ?: 0L, it.collection, it.remoteId, it.typeDocument, TypeField.DROP_DOWN, DocumentType.options)
+        }
+    ),
+    registrationColumn(
+        field = FieldRegistration.DOCUMENT_NUMBER,
+        value = { it.numberDocument },
+        update = {
+            updateFieldParamsOf(FieldRegistration.DOCUMENT_NUMBER, it.id ?: 0L, it.collection, it.remoteId, it.numberDocument, TypeField.DOCUMENT)
+        }
+    ),
+    registrationColumn(
+        field = FieldRegistration.COUNTRY_OF_RESIDENCE,
+        value = { it.country },
+        update = {
+            updateFieldParamsOf(FieldRegistration.COUNTRY_OF_RESIDENCE, it.id ?: 0L, it.collection, it.remoteId, it.country, TypeField.DROP_DOWN, catalog.countries.map { country -> country.name })
+        }
+    ),
+    registrationColumn(
+        field = FieldRegistration.REGION_OF_RESIDENCE,
+        value = { it.region },
+        enabled = { it.region.isNotEmpty() },
+        update = {
+            updateFieldParamsOf(FieldRegistration.REGION_OF_RESIDENCE, it.id ?: 0L, it.collection, it.remoteId, it.region, TypeField.DROP_DOWN, catalog.regions.map { region -> region.name })
+        }
+    ),
+    registrationColumn(
+        field = FieldRegistration.RATE,
+        value = { "S/ ${it.fee}" },
+        update = {
+            updateFieldParamsOf(FieldRegistration.RATE, it.id ?: 0L, it.collection, it.remoteId, it.fee, TypeField.NUMBER)
+        }
+    ),
+    registrationColumn(
+        field = FieldRegistration.OBSERVATION,
+        value = { it.observation },
+        update = {
+            updateFieldParamsOf(FieldRegistration.OBSERVATION, it.id ?: 0L, it.collection, it.remoteId, it.observation, TypeField.TEXT)
+        }
+    ),
+    TableColumn(
+        title = "Estado R.",
+        width = STATE_COLUMN_WIDTH,
+        value = { ReservationStatus.getDescriptions(it.attentionState) }
+    )
+)
+
+private val ACTION_COLUMN_WIDTH = 140.dp
+private val STATE_COLUMN_WIDTH = 100.dp

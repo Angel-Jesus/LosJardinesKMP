@@ -43,6 +43,9 @@ class LoginViewModel(
     }
 
     private fun enterLogin(){
+        // Evita un segundo intento mientras el primero sigue en curso (p. ej. Enter repetido).
+        if (!uiState.value.canLogin) return
+
         updateState { copy( messageError = "", loading = true) }
         executeTask(
             task = { loginUseCase.run(uiState.value.email, uiState.value.password) },

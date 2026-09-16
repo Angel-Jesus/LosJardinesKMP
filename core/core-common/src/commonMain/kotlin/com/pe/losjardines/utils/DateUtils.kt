@@ -69,10 +69,6 @@ fun getCurrentMillis(): Long = Clock.System.now().toEpochMilliseconds()
 
 fun getCurrentYear(): String = getDateNow().year.toString()
 
-/**
- * Identificador con que se publica un documento en la nube: marca de tiempo UTC compacta.
- * Solo lo usa la capa de datos; el dominio nunca decide el formato del id remoto.
- */
 fun generateRemoteDocumentId(): String{
     val dateTimeInUtc = getDateNow()
     val year = dateTimeInUtc.year
@@ -172,3 +168,8 @@ fun getLastMonth(): DateParams{
 fun String.toDayOfMonth(): Int = split("/").firstOrNull()?.toIntOrNull() ?: 0
 fun Long.toYear(): String =
     Instant.fromEpochMilliseconds(this).toLocalDateTime(TimeZone.UTC).year.toString()
+
+fun getListYears(): List<String>{
+    val year = getDayNow().year
+    return (year downTo 2025).map { it.toString() }
+}

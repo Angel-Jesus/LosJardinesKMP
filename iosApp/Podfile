@@ -11,8 +11,8 @@ end
 post_install do |installer|
   installer.pods_project.targets.each do |target|
     target.build_configurations.each do |config|
-      # Forzamos iOS 14.1 como mínimo (ya lo defines arriba, pero esto refuerza por pod)
-      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '14.1'
+      # Alineado con platform :ios y con ios.deploymentTarget de composeApp
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.4'
     end
   end
 

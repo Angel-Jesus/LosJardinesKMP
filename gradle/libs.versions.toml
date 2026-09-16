@@ -17,7 +17,7 @@ kotlin = "2.0.21"
 kotlinx-coroutines = "1.9.0"
 #Android
 startupRuntime = "1.2.0"
-navigationCompose = "2.8.0-alpha08"
+navigationCompose = "2.8.0-alpha11"
 #Koin
 koin = "4.0.0"
 # BuildKonfig

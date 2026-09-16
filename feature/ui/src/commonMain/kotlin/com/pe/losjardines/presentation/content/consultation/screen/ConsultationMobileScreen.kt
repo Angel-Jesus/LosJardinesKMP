@@ -39,7 +39,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,21 +59,20 @@ import com.pe.losjardines.components.empty_state.EmptyStateAJ
 import com.pe.losjardines.components.loading.LoadingAJ
 import com.pe.losjardines.components.textInput.InputType
 import com.pe.losjardines.components.textInput.TextInputAJ
+import com.pe.losjardines.domain.model.Registration
 import com.pe.losjardines.presentation.components.HeaderComponent
 import com.pe.losjardines.presentation.components.table.TableColumn
+import com.pe.losjardines.presentation.components.table.UpdateFieldParams
 import com.pe.losjardines.presentation.components.table.registrationColumn
 import com.pe.losjardines.presentation.components.table.tableSection
 import com.pe.losjardines.presentation.components.table.updateFieldParamsOf
 import com.pe.losjardines.presentation.content.consultation.contract.ConsultationEvent
 import com.pe.losjardines.presentation.content.consultation.contract.ConsultationState
-import com.pe.losjardines.presentation.components.table.UpdateFieldParams
 import com.pe.losjardines.presentation.content.consultation.viewmodel.ConsultationViewModel
 import com.pe.losjardines.presentation.content.utils.DocumentType
 import com.pe.losjardines.presentation.content.utils.FieldFilter
 import com.pe.losjardines.presentation.content.utils.FieldRegistration
 import com.pe.losjardines.presentation.content.utils.Sex
-import com.pe.losjardines.domain.model.Registration
-import com.pe.losjardines.utils.companions.EMPTY
 import com.pe.losjardines.utils.constance.MonthFilter
 import com.pe.losjardines.values.AppTheme
 import com.pe.losjardines.values.AppTypography
@@ -152,25 +150,26 @@ private fun ConsultationContent(
         label = "rotation"
     )
 
-    clientToDelete?.let { client ->
-        ResultActionDialog(
-            modifier = Modifier,
-            title = "Eliminar registro",
-            description = "Esta por eliminar el registro. ¿Desea continuar?",
-            primaryButtonText = "Eliminar",
-            secondaryButtonText = "Cancelar",
-            onPrimaryClick = {
+    ResultActionDialog(
+        modifier = Modifier,
+        title = "Eliminar registro",
+        description = "Esta por eliminar el registro. ¿Desea continuar?",
+        primaryButtonText = "Eliminar",
+        secondaryButtonText = "Cancelar",
+        visibility = clientToDelete != null,
+        onPrimaryClick = {
+            clientToDelete?.let { client ->
                 dispatcherEvent(ConsultationEvent.DeleteClientInformation(client))
-                clientToDelete = null
-            },
-            onSecondaryClick = {
-                clientToDelete = null
-            },
-            onDismiss = {
-                clientToDelete = null
             }
-        )
-    }
+            clientToDelete = null
+        },
+        onSecondaryClick = {
+            clientToDelete = null
+        },
+        onDismiss = {
+            clientToDelete = null
+        }
+    )
 
     if (updateFieldParams.show) {
         FieldUpdateDialog(

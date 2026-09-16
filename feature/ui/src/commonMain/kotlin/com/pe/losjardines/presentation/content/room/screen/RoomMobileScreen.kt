@@ -47,8 +47,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun RoomMobileScreen(
     title: String,
-    viewModel: RoomViewModel = koinViewModel(),
-    typography: AppTypography = LocalAppTypographyCore.current
+    viewModel: RoomViewModel = koinViewModel()
 ){
     val uiState by viewModel.uiState.collectAsState()
 
@@ -85,8 +84,7 @@ fun RoomMobileScreen(
                     data = item,
                     onClick = {
                         viewModel.onEvent(RoomEvent.UpdateStateRoom(item.copy(state = !item.state)))
-                    },
-                    typography = typography
+                    }
                 )
             }
         }
@@ -98,7 +96,7 @@ fun RoomCard(
     modifier: Modifier = Modifier,
     data: Room,
     onClick: () -> Unit = {},
-    typography: AppTypography
+    typography: AppTypography = LocalAppTypographyCore.current
 ){
     Card(
         modifier = modifier,
@@ -108,7 +106,12 @@ fun RoomCard(
         border = BorderStroke(2.dp, if (data.state) BorderAvailableRoom else BorderUnavailableRoom),
         onClick = onClick
     ){
-        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
             Image(
                 modifier = Modifier.size(64.dp).align(Alignment.CenterHorizontally),
                 painter = painterResource(Res.drawable.ic_room),
@@ -148,8 +151,7 @@ fun RoomCard(
 private fun RoomCardPreview(){
     AppTheme {
         RoomCard(
-            data = Room("105",35, false),
-            typography = LocalAppTypographyCore.current
+            data = Room("105",35, false)
         )
     }
 }

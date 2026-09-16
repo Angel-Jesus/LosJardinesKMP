@@ -101,8 +101,7 @@ private fun HomeMobileContent(
         SummaryRegister(
             reservation = uiState.reservation,
             available =  uiState.available,
-            reservationNow = uiState.reservationNow,
-            dispatcher = dispatcher
+            reservationNow = uiState.reservationNow
         )
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -196,25 +195,14 @@ private fun SummaryRegister(
     reservation: String,
     available: String,
     reservationNow: String,
-    dispatcher: (HomeEvent) -> Unit = {},
     typography: AppTypography = LocalAppTypographyCore.current
 ) {
 
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(
-            text = "Resumen del mes",
-            style = typography.headerSmall
-        )
-
-        Text(
-            text = "Actualizar",
-            style = typography.buttonMedium,
-            color = BackgroundBrandColor,
-            modifier = Modifier.clickable {
-                dispatcher(HomeEvent.UpdateRegister)
-            }
-        )
-    }
+    Text(
+        modifier = Modifier.fillMaxWidth(),
+        text = "Resumen del mes",
+        style = typography.headerSmall
+    )
 
     Spacer(modifier = Modifier.height(16.dp))
 

@@ -38,4 +38,8 @@ kotlin {
 
 android {
     namespace = "com.pe.losjardines.core.coreNetwork"
+
+    defaultConfig {
+        consumerProguardFiles("consumer-rules.pro")
+    }
 }

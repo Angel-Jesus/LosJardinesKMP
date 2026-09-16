@@ -19,3 +19,7 @@ captures
 composeApp/google-services.json
 core/core-network/google-services.json
 iosApp/iosApp/GoogleService-Info.plist
+# Firma de Android
+keystore.properties
+*.jks
+*.keystore

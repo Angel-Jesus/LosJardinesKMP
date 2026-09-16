@@ -48,4 +48,8 @@ kotlin {
 
 android {
     namespace = "com.pe.losjardines.feature.data"
+
+    defaultConfig {
+        consumerProguardFiles("consumer-rules.pro")
+    }
 }

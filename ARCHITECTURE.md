@@ -124,6 +124,10 @@ initKoinModularization
 - `NetworkChecker` (Android/iOS/Desktop).
 - `ExcelEditor` / `ExcelTemplateProvider`.
 - `DatePicker`.
+- `ReminderScheduler` (`core-common`, enlazado en `composeApp` vía `reminderModule`) — recordatorios de reservas:
+  - **Android** → WorkManager (`ReminderWorker` publica la notificación; persiste a reinicios).
+  - **iOS** → `UNUserNotificationCenter` (el sistema la entrega con la app cerrada; máx. 64 pendientes).
+  - **Desktop** → corrutina en proceso + `SystemTray` (solo con la app abierta; se reprograma al cargar Home).
 - `platformDatabaseModule` — provee el `SqlDriver` de SQLDelight por plataforma:
   - **Android** → `AndroidSqliteDriver(..., androidContext(), ...)` (el `Context` se resuelve desde Koin, sin estado global).
   - **iOS** → `NativeSqliteDriver`.

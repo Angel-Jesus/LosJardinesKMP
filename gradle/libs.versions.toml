@@ -17,6 +17,7 @@ kotlin = "2.0.21"
 kotlinx-coroutines = "1.9.0"
 #Android
 startupRuntime = "1.2.0"
+workManager = "2.10.1"
 navigationCompose = "2.8.0-alpha11"
 #Koin
 koin = "4.0.0"
@@ -59,6 +60,7 @@ kotlinx-coroutines-swing = { group = "org.jetbrains.kotlinx", name = "kotlinx-co
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 # Android
 androidx-startup-runtime = { module = "androidx.startup:startup-runtime", version.ref = "startupRuntime" }
+androidx-work-runtime = { module = "androidx.work:work-runtime-ktx", version.ref = "workManager" }
 #koin
 koin-android = { group = "io.insert-koin", name = "koin-android", version.ref = "koin"}
 koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }

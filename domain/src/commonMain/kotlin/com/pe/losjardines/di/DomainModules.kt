@@ -14,6 +14,7 @@ import com.pe.losjardines.usecases.content.GetReservationsUseCase
 import com.pe.losjardines.usecases.content.GetRoomStateUseCase
 import com.pe.losjardines.usecases.content.SaveCustomerRegistrationUseCase
 import com.pe.losjardines.usecases.content.SaveReservationUseCase
+import com.pe.losjardines.usecases.content.SyncReservationRemindersUseCase
 import com.pe.losjardines.usecases.content.SyncronizationUseCase
 import com.pe.losjardines.usecases.content.ValidateRoomAvailabilityUseCase
 import com.pe.losjardines.usecases.content.UpdateClientInfoUseCase
@@ -50,4 +51,5 @@ val domainModules = module {
     factoryOf(::GenerateExcelReportUseCase)
     factoryOf(::UpdateRegisterByCloudUseCase)
     factoryOf(::UpdateReservationByCloudUseCase)
+    factoryOf(::SyncReservationRemindersUseCase)
 }

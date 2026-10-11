@@ -20,6 +20,8 @@ private val appModules: List<Module>
         add(domainModules)
         // Datos e infraestructura
         addAll(dataModules)
+        // Plataforma
+        add(reminderModule)
     }
 
 fun initKoinModularization(

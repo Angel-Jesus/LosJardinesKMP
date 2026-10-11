@@ -11,6 +11,12 @@ kotlin {
     }
 
     sourceSets {
+        androidMain.dependencies {
+            // Recordatorios: WorkManager programa la tarea y NotificationCompat la muestra
+            implementation(libs.androidx.work.runtime)
+            implementation(libs.androidx.core.ktx)
+        }
+
         commonMain.dependencies {
             implementation(libs.androidx.lifecycle.viewmodel.compose)
             implementation(libs.androidx.lifecycle.runtime.compose)

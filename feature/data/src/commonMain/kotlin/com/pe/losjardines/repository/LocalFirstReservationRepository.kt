@@ -20,11 +20,12 @@ internal class LocalFirstReservationRepository(
     private val remote: RemoteDataSource
 ) : ReservationRepository {
 
-    override suspend fun register(reservation: Reservation): Either<Failure, Unit> {
+    override suspend fun register(reservation: Reservation): Either<Failure, Reservation> {
         val toSave = reservation.copy(remoteId = generateRemoteDocumentId())
 
         return resolveWriteState(StateProcess.PENDING_INSERT) { remote.sendReservation(toSave) }
             .flatMap { state -> local.saveReservation(toSave, state.description) }
+            .flatMap { Either.Success(toSave) }
     }
 
     override suspend fun getById(remoteId: String): Either<Failure, Reservation> =

@@ -6,7 +6,8 @@ import com.pe.losjardines.domain.model.Reservation
 import com.pe.losjardines.domain.model.ReservationStatus
 
 interface ReservationRepository {
-    suspend fun register(reservation: Reservation): Either<Failure, Unit>
+    /** Registra la reserva y la devuelve con el `remoteId` que se le asigno. */
+    suspend fun register(reservation: Reservation): Either<Failure, Reservation>
     suspend fun getById(remoteId: String): Either<Failure, Reservation>
     suspend fun getByStatus(
         status: ReservationStatus,

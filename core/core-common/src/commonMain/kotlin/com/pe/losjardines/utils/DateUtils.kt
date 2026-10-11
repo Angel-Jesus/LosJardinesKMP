@@ -105,6 +105,16 @@ fun String.dateToEpochMillis(): Long? {
     }
 }
 
+/**
+ * Instante (epoch millis) de una fecha `dd/MM/yyyy` a la hora indicada en la zona horaria del
+ * dispositivo. Devuelve `null` si la fecha no es valida.
+ */
+fun String.dateAtLocalTimeToEpochMillis(hour: Int, minute: Int = 0): Long? =
+    toLocalDate()
+        ?.atTime(hour, minute)
+        ?.toInstant(TimeZone.currentSystemDefault())
+        ?.toEpochMilliseconds()
+
 fun getDateInitToEpochMillis(): Long{
     val dateNow = getDateNow()
     val dateInit = LocalDate(dateNow.year, dateNow.monthNumber, 1)

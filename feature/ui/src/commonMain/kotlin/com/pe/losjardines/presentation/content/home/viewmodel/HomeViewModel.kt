@@ -8,6 +8,7 @@ import com.pe.losjardines.presentation.content.utils.ExcelTemplateProvider
 import com.pe.losjardines.usecases.content.GenerateExcelReportUseCase
 import com.pe.losjardines.usecases.content.GetReservationsUseCase
 import com.pe.losjardines.usecases.content.GetRoomStateUseCase
+import com.pe.losjardines.usecases.content.SyncReservationRemindersUseCase
 import com.pe.losjardines.usecases.content.UpdateRegisterByCloudUseCase
 import com.pe.losjardines.usecases.content.UpdateReservationByCloudUseCase
 import com.pe.losjardines.domain.model.FilterValues
@@ -26,7 +27,8 @@ class HomeViewModel(
     private val updateRegisterByCloudUseCase: UpdateRegisterByCloudUseCase,
     private val updateReservationByCloudUseCase: UpdateReservationByCloudUseCase,
     private val getReservationsUseCase: GetReservationsUseCase,
-    private val getRoomStateUseCase: GetRoomStateUseCase
+    private val getRoomStateUseCase: GetRoomStateUseCase,
+    private val syncReservationRemindersUseCase: SyncReservationRemindersUseCase
 ): BaseViewModel<HomeUiState, HomeEvent, HomeEffect>(HomeUiState()) {
     override fun onEvent(event: HomeEvent) {
         when(event){
@@ -46,6 +48,7 @@ class HomeViewModel(
                 val today = getDayNow().toDateStringResult()
                 val availableRooms = rooms.count { it.state }
                 val reservationsToday = reservations.count { it.dateEnter == today }
+                syncReservationRemindersUseCase.run(reservations)
 
                 updateState {
                     copy(

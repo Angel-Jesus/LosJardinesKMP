@@ -70,7 +70,7 @@ class FakeReservationRepository(
     }
 
     // --- metodos no usados por este flujo ---
-    override suspend fun register(reservation: Reservation): Either<Failure, Unit> = Either.Success(Unit)
+    override suspend fun register(reservation: Reservation): Either<Failure, Reservation> = Either.Success(reservation)
     override suspend fun getById(remoteId: String): Either<Failure, Reservation> = Either.Error(Failure.UnknownFailure("fake"))
     override suspend fun updateAttentionState(
         reservation: Reservation,
